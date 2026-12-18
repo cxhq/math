@@ -1,0 +1,30 @@
+Theorem 1.1	ImmersionAssembly.FiniteMultigraph.wqo	reachable
+Lemma 2.1	ImmersionAssembly.Multigraph.composition	reachable
+Theorem 2.2	ImmersionAssembly.FiniteGraph.ordered_fixed_clique	reachable
+Proposition 2.3	ImmersionAssembly.FiniteGraph.high_connectivity_base_via_sites	reachable
+Proposition 2.4	ImmersionAssembly.FiniteGraph.ordered_connectivity_descent_at	reachable
+Lemma 3.1	ImmersionAssembly.exists_bad_with_wqo_children	reachable
+Lemma 3.2	ImmersionAssembly.WeightedPath.wqo	reachable
+Lemma 3.3	ImmersionAssembly.FiniteGraph.OrderedWQOAt.of_disjoint_unions	reachable
+Lemma 3.4	ImmersionAssembly.FiniteGraph.ordered_bounded_degree_below_threshold	reachable
+Lemma 3.5	ImmersionAssembly.Multigraph.restore_splitOff	reachable
+Lemma 3.5, edge with two split ends	ImmersionAssembly.Multigraph.splitOff_edge_between_stubs	not reachable
+Lemma 4.1	ImmersionAssembly.Multigraph.CutFamily.glue	reachable
+Lemma 4.2	ImmersionAssembly.FiniteGraph.Planted.limb	reachable
+Lemma 4.3	ImmersionAssembly.FiniteGraph.Planted.LimbFamily.torso	reachable
+Proposition 4.4	ImmersionAssembly.FiniteGraph.Planted.wqo_planted	reachable
+Theorem 5.1	ImmersionAssembly.FiniteGraph.ordered_lineOfSites	reachable
+Theorem 5.2	ImmersionAssembly.FiniteGraph.dvorak_wollan_path_like	reachable
+Lemma 5.3	ImmersionAssembly.FiniteGraph.weak_indices_bound	reachable
+Lemma 5.4	ImmersionAssembly.Multigraph.Layout.PathLike.padded_lineOfSites	reachable
+Lemma 6.1	ImmersionAssembly.Multigraph.Layout.LineOfSites.exists_shores	reachable
+Lemma 6.2	ImmersionAssembly.Multigraph.Layout.Parts.band_cut_map	reachable
+Lemma 6.2, lower bound	ImmersionAssembly.Multigraph.Layout.Parts.band_cut_capacity	reachable
+Lemma 6.3	ImmersionAssembly.Multigraph.Layout.Parts.MinimumBandCut.exists_crossing_paths	reachable
+Lemma 6.3, simple paths	ImmersionAssembly.Multigraph.Layout.Parts.MinimumBandCut.exists_path_family	not reachable
+Lemma 6.4	ImmersionAssembly.Multigraph.Layout.Parts.exists_line_colouring	reachable
+Lemma 6.4, common endpoints	ImmersionAssembly.Multigraph.Layout.Parts.PaintedRun.sharedEnd	reachable
+Lemma 6.4, colour trail	ImmersionAssembly.Multigraph.Layout.Parts.PaintedRun.exists_colour_trail	not reachable
+Lemma 6.5	ImmersionAssembly.FiniteGraph.ColouredSiteLine.comparePieces	reachable
+Lemma 6.6	ImmersionAssembly.FiniteGraph.ColouredSiteLine.joinBands	reachable
+Corollary 1.2, existence	ImmersionAssembly.FiniteMultigraph.finite_obstructions	reachable

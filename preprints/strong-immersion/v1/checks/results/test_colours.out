@@ -1,0 +1,9 @@
+colours seeds 6103, 6409: 60 unpadded and 60 padded lines
+bands: 375
+coloured paths: 2530
+ordinary paths: 4098
+consecutive-band colour checks: 1734
+wire boundaries checked: 114
+whole-line trails checked: 796
+independent lines failing: 58
+independent third-property violations: 262

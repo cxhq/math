@@ -1,0 +1,8 @@
+limbs seed 4203: 374 candidates; 100 accepted each for k=1,2,3
+limb sets: 335
+rooted comparisons and groundings: 1588
+largest-union families: 300
+maximal smaller families: 141
+maximal families failing: 53
+torso image revisits rejected: 1
+first failing maximal family: candidate 12

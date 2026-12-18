@@ -1,0 +1,15 @@
+join seed 6509: 24 line pairs
+single-band intervals: 24
+length 2 intervals: 24
+length 3+ intervals: 24
+band-piece comparisons: 24
+half-piece comparisons: 144
+coloured splices: 192
+ordinary splices: 733
+nonempty connectors: 901
+intermediate ordinary paths: 689
+inconsistent ordinary edges rejected: 24
+multiple-crossing trails rejected: 1
+splice backtracks rejected: 1
+splice image visits rejected: 1
+splice overlaps rejected: 1

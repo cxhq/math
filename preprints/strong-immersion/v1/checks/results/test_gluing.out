@@ -1,0 +1,11 @@
+gluing seed 4107: 40 comparisons each for k=1,2,3,4
+two-ended attachments: 400
+zero attachments: 200
+unmatched port passages: 280
+routes through two unmatched sets: 120
+unmatched sets used by two routes: 40
+single-edge quotient routes between matched sets: 160
+longer quotient routes between matched sets: 240
+rejected controls: 3
+backtracks rejected: 3
+image revisits rejected: 3

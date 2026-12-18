@@ -1,0 +1,2402 @@
+\documentclass[11pt]{amsart}
+\usepackage{cmap}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=28mm,heightrounded]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{etoolbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+% \anonymoustrue removes the byline and the AI-use note for a blind submission.
+\newif\ifanonymous
+\anonymousfalse
+\newcommand{\papertitle}{Finite graphs are well-quasi-ordered by strong immersion}
+\ifanonymous
+  \newcommand{\paperauthor}{Anonymous submission}
+\else
+  \newcommand{\paperauthor}{Michael Nielsen}
+\fi
+\hypersetup{
+  bookmarksdepth=2,
+  pdftitle={\papertitle},
+  pdfauthor={\paperauthor},
+  pdfsubject={Well-quasi-ordering of finite graphs by strong immersion},
+  pdfkeywords={strong immersion, well-quasi-ordering, Nash-Williams conjecture, edge cuts}
+}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\G}{\mathcal G}
+\newcommand{\J}{\mathcal J}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\bd}{\mathfrak B}
+\newcommand{\limb}[2]{#1\langle #2\rangle}
+\newcommand{\splitoff}{\oslash}
+\newcommand{\us}{\_\allowbreak}
+\title[Well-quasi-ordering by strong immersion]{\papertitle}
+\ifanonymous
+  \author[]{Anonymous submission}
+\else
+  \author[]{Michael Nielsen}
+  \renewcommand{\urladdrname}{\textit{ORCID}}
+  \urladdr{\url{https://orcid.org/0009-0004-9318-049X}}
+\fi
+% Never hyphenate the words of cross-references.
+\hyphenation{Section Sections Theorem Theorems Proposition Propositions
+  Corollary Corollaries Lemma Lemmas Appendix Figure Table Question
+  Seymour Robertson Wollan Combin Mathlib
+}
+\setcounter{tocdepth}{1}
+\makeatletter
+% A list is not split across pages, except the bibliography.
+\@itempenalty=\@M
+\@beginparpenalty=\@M
+\AtBeginEnvironment{thebibliography}{\@itempenalty=\z@}
+% \keepwithnext at the end of a statement forbids a page break right after it.
+\newcommand{\keepwithnext}{\@endparpenalty\@M}
+% A deferred float leaves no penalty between the two paragraphs around it.
+\patchcmd{\@specialoutput}{\addpenalty \interlinepenalty}{\addpenalty\z@}{}{\PatchOfSpecialOutputFailed}
+\makeatother
+\begin{document}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+% The stretch lets the page builder end a page early at a paragraph boundary.
+\addtolength{\topskip}{0pt plus 30pt}
+\addtolength{\normaltopskip}{0pt plus 30pt}
+% A page break may not fall within three lines of either end of a paragraph.
+\clubpenalties 4 10000 10000 10000 0
+\widowpenalties 4 10000 10000 10000 0
+\interlinepenalty=5000\relax
+
+\begin{abstract}
+We prove that finite undirected graphs, with loops and parallel edges allowed, are well-quasi-ordered by strong immersion. This settles the finite case of a 1965 conjecture of Nash-Williams. Robertson and Seymour proved the statement for weak immersion, in which paths representing edges may pass through the images of other vertices.
+\end{abstract}
+\maketitle
+\ifanonymous\else
+\vspace{-1.5\baselineskip}
+{\normalfont\Small
+\begin{quotation}
+\noindent\textsc{AI use.}\hspace{\labelsep}%
+An AI-assisted survey of open problems led to the bounded-treewidth case in Cavallaro,
+Kawarabayashi and Kreutzer~\cite{ckk}. One session with OpenAI's GPT-6.2-Sol found the initial proof in about an hour. Astra 6.2 and 6.3, and Anthropic's Opus 5.5 and Fable 5.2, helped develop and formalize it in the following weeks. Astra 6.2 wrote a draft, which Fable mostly rewrote into this preprint. Only models have checked all written proofs in full.
+\end{quotation}
+}
+\fi
+
+% Redistribute the space around the contents to balance the first page.
+\ifanonymous\else\removelastskip\vspace{17pt}\fi
+\tableofcontents
+
+\section{Introduction}
+On the second page of his 1965 paper on infinite trees, Nash-Williams
+conjectured that every infinite sequence of graphs contains a graph that
+immerses in a later one~\cite[p.~698]{nash65}. In his definition an
+edge is represented by a path between the images of its ends, different
+edges receive edge-disjoint paths, and a path meets the images of
+vertices only at its ends. He noted that the conjecture would imply both
+his tree theorem, which extends Kruskal's~\cite{kruskal} to infinite
+trees, and V\'azsonyi's conjecture on graphs of maximum degree three.
+
+Robertson and Seymour proved the weak version for finite graphs, in which
+a path may pass through the images of other
+vertices~\cite[Theorem~1.1]{rs23}. Of the original version,
+now called strong immersion, they wrote: ``It seemed to us at one time that
+we had a proof of the stronger, but even if it was correct it was very
+much more complicated, and it is unlikely that we will write it
+down''~\cite[Section~1]{rs23}. In this paper we prove the finite case of Nash-Williams's
+strong immersion conjecture.
+
+\begin{theorem}\label{thm:main}
+Finite undirected graphs, with parallel edges and loops allowed, are
+well-quasi-ordered by strong immersion, where a loop is represented by a
+circuit through the image of its vertex. That is, every infinite sequence
+\(G_1,G_2,\ldots\) of such graphs contains indices \(i<j\) such that
+\(G_i\) has a strong immersion in \(G_j\).
+\end{theorem}
+
+The theorem assumes no bound on degrees, on treewidth or on any other
+parameter. In particular, it covers graphs of bounded treewidth, for
+which Cavallaro, Kawarabayashi and Kreutzer wrote in 2026 that they were aware
+of no proof in the literature~\cite[Section~1]{ckk}. We list the earlier
+results for undirected graphs in Table~\ref{tab:known}.
+
+\begin{table}[htbp]
+\centering
+\caption{Well-quasi-ordering of finite undirected graphs by immersion.}\label{tab:known}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Immersion & Class of finite graphs \\
+\midrule
+Robertson and Seymour~\cite[Theorem~1.1]{rs23} & Weak & All graphs \\
+Consequence of~\cite[Theorem~1.6]{rs23} & Strong & Loopless, bounded degree \\
+Andreae~\cite[Theorem~1]{andreae86} & Strong & Simple, no strong \(K_{2,3}\) immersion \\
+Andreae~\cite[Theorem~2]{andreae86} & Strong & Simple connected, restricted blocks \\
+Theorem~\ref{thm:main} & Strong & All graphs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As for every well-quasi-order, a class that is closed under the relation
+is described by finitely many excluded members. For strong
+immersion a fixed excluded graph can be tested in polynomial time, which
+gives the following consequence.
+
+\begin{corollary}\label{cor:obstructions}
+Let \(\mathcal K\) be a class of finite graphs closed under strong
+immersion, so that every graph with a strong immersion in a member of
+\(\mathcal K\) belongs to \(\mathcal K\). Then there are finitely many
+graphs \(H_1,\ldots,H_m\) such that a finite graph belongs to
+\(\mathcal K\) if and only if none of the \(H_i\) has a strong immersion
+in it. Consequently membership in \(\mathcal K\) can be decided in
+time polynomial in the size of the given graph.
+\end{corollary}
+
+We prove the corollary in Section~\ref{sec:consequences}. The proof gives
+no way to compute the excluded graphs of a given class, and the exponent
+of the polynomial in our test depends on them. For simple graphs, Grohe,
+Kawarabayashi, Marx and Wollan prove a cubic-time bound for weak immersion
+of a fixed graph and state the same bound for strong immersion~\mbox{\cite[Theorems~5.1 and~5.2]{gkmw}}.
+
+\subsection{Earlier work on the conjecture}
+Nash-Williams stated his conjecture for finite and infinite graphs alike.
+Andreae later found counterexamples among uncountable
+graphs~\cite{andreae03}, and this paper treats the finite case. For finite
+graphs, Robertson and Seymour derived the weak statement from a theorem on
+hypergraphs, and the marked form of that theorem already gives the strong
+statement for loopless graphs of bounded
+degree~\cite[Theorem~1.6]{rs23}.
+
+Andreae proved the strong statement for simple graphs with no strong
+immersion of \(K_{2,3}\), and for connected simple graphs whose blocks
+come from a restricted family that includes complete graphs, cycles and
+balanced complete bipartite graphs~\cite{andreae86}. In the same paper he
+proposed to study the classes that exclude a fixed graph as a strong
+immersion~\cite[p.~288]{andreae86}, which is the route we take. Recent accounts list the conjecture as
+open~\cite{ckk,lm}.\footnote{Andreae, whose graphs are simple, reported in 2003 that
+Robertson and Seymour had announced a proof for finite graphs in a
+preprint of \emph{Graph Minors~XX}~\cite[p.~131]{andreae03}.
+We know of no published proof.}
+
+\subsection{What makes the strong relation harder}
+Why should the strong relation be so much harder than the weak one? In a
+weak immersion a path may pass through the image of any vertex. A vertex
+of large degree therefore remains a junction for other paths after it
+has been chosen as an image. In
+the strong relation, choosing a vertex as the image of a vertex of the
+smaller graph closes it to every path that does not end there. When the
+chosen vertex has large degree, this one choice can destroy arbitrarily
+many paths that were available before it was made. The difficulty
+is to keep track of which individual edges a path can still use once
+the images are chosen.
+
+Figure~\ref{fig:toy} shows a small instance. Three vertices
+\(x_1,x_2,x_3\) lie on a chain, with four parallel edges between
+successive vertices and one further edge from \(x_1\) to \(x_3\). If
+\(x_2\) is the image of a vertex, then a path from \(x_1\) to \(x_3\)
+can only be that one edge, which the parallel edges cannot replace. If
+\(x_2\) is skipped instead, a path from \(x_1\) to \(x_3\) can also
+pair an edge on the left of \(x_2\) with an edge on its right. This distinction, between an edge that bypasses a
+vertex and edges that can be paired at it, drives the whole proof. It
+persists in graphs where further vertices lie between the three, and where
+the two ends of a single path are chosen by two separate arguments of
+the proof.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.35cm,y=1cm]
+\coordinate (x1) at (0,0);
+\coordinate (x2) at (2,0);
+\coordinate (x3) at (4,0);
+\foreach \a in {-21,-7,7,21}{
+  \draw (x1) to[bend left=\a] (x2);
+  \draw (x2) to[bend left=\a] (x3);
+}
+\draw (x1) to[bend left=40] coordinate[midway] (wire) (x3);
+\foreach \i in {1,2,3}{\fill (x\i) circle (2pt) node[below=5pt] {$x_{\i}$};}
+\draw[fill=white] (wire) circle (2pt) node[above=4pt] {$y$};
+\end{tikzpicture}
+\caption{The edge from \(x_1\) to \(x_3\) bypasses \(x_2\). The open
+circle \(y\) marks where we subdivide this edge. Every path from
+\(x_1\) to \(x_3\) then passes through \(x_2\) or \(y\), and these two
+vertices form the boundary at \(x_2\).}
+\label{fig:toy}
+\end{figure}
+
+\subsection{Excluding a clique, and the theorem with labels}
+We begin the proof by exchanging a counterexample for a class with
+structure. A counterexample to Theorem~\ref{thm:main} is a \emph{bad}
+sequence \(G_1,G_2,\ldots\), in which no graph has a strong immersion in
+a later one. We let \(K_t\) be a complete graph large enough for \(G_1\)
+to immerse strongly in it. One clique vertex for each vertex of \(G_1\),
+one for each of its edges and a further one for each of its loops
+suffice.
+
+Strong immersion is transitive, so if \(K_t\) immersed strongly in some
+later \(G_j\), then \(G_1\) would too. Hence the whole
+tail of the sequence excludes the same clique \(K_t\), and the structure
+theorem of Dvo\v{r}\'ak and Wollan for graphs with no strong immersion of
+a fixed graph applies to every graph of the tail with constants that
+depend only on \(t\)~\cite{dw}. To exclude \(K_4\), for example, means that
+no four vertices can be joined in all six pairs by edge-disjoint paths,
+each of which avoids the other two vertices. Loops play no further part,
+because we delete them from the graphs of the tail and record at every
+vertex how many loops it had.
+
+Within a fixed exclusion we prove a stronger statement, which the
+induction needs. We give every vertex a label from a well-quasi-order,
+and we mark some vertices of bounded degree, each with a linear order on
+its incident edges. An \emph{ordered comparison} is a strong immersion in
+which labels can only increase, a vertex is marked exactly when its image
+is, a marked vertex and its image have the same degree, and the path for
+the \(\ell\)th edge at a marked vertex leaves its image by the \(\ell\)th
+edge there. Theorem~\ref{thm:ordered} states that, for every \(t\ge3\),
+every well-quasi-order of labels and every bound on the degrees of marked
+vertices, the loopless graphs with no strong immersion of \(K_t\) are
+well-quasi-ordered by ordered comparison. Every class closed under
+strong immersion that omits some graph excludes a clique, by the
+argument above, so the theorem covers its loopless members.
+
+We need the labels and the marks for the induction over cuts. When we cut
+a graph and replace one side by a single new vertex, a label on that
+vertex can record the side it replaces, and marking the vertex and
+ordering its edges records each individual cut edge.
+
+Our proof handles labels and marks only inside a
+fixed exclusion, however. In a sequence that is bad for comparison
+with labels, the unlabelled first graph may still immerse in a later one,
+and then the argument above produces no excluded clique. Already a single vertex
+with one label does not compare into any clique whose
+vertices all carry a second, incomparable label.
+For weak immersion of loopless graphs, Robertson and Seymour proved the
+vertex-labelled theorem~\cite[Theorem~1.5]{rs23}. For strong immersion we do not know
+whether Theorem~\ref{thm:main} extends even to graphs with two vertex
+colours that immersions must preserve.
+
+\subsection{How the proof goes}
+We fix \(t\) and call a vertex \emph{high} when its degree is at least a
+threshold \(h\), which depends only on \(t\) and on the bound for the
+degrees of marked vertices. Graphs with a bounded number of high vertices
+are covered by the bounded-degree theorem of Robertson and Seymour, once
+each high vertex is replaced by vertices of degree one that remember it
+(Section~\ref{sec:tools}). The difficulty lies with many high vertices,
+which we treat by induction on how well they are connected to one
+another. For \(k\ge1\) we consider the connected loopless graphs with no
+strong immersion of \(K_t\) in which every two high vertices are joined by
+\(k\) edge-disjoint paths. The induction starts at \(k=h\) and descends to
+\(k=1\), where every connected graph satisfies the condition, and a last
+step passes to disjoint unions.
+
+\emph{The descent.} If two high vertices are separated by exactly \(k\)
+edges, we cut the graph there and keep each side together with one new
+vertex that stands for the other side, which we mark and whose \(k\)
+edges we order. Inside such a rooted graph we choose disjoint sets of
+vertices, each with a high vertex and with exactly \(k\) boundary edges,
+such that the new vertex and at least one other vertex lie outside. We
+choose them so that
+their union is as large as possible, and we replace every one of them by
+a marked vertex as well. What remains has no cut of \(k\) edges between two
+high vertices. Each set that was replaced gives a smaller rooted graph
+of the same kind, which immerses in the graph it was cut from.
+
+This is the setting of the minimal bad sequence argument of
+Nash-Williams~\cite{nash63}: in a minimal bad sequence the smaller rooted
+graphs are well-quasi-ordered, so they can serve as labels on the vertices
+that replace them. The induction then applies to what remains. Two
+comparisons that meet at a cut agree there, because both read the same
+order on the same \(k\) edges (Lemma~\ref{lem:glue}). A path that has to
+pass through a set with no image follows two of \(k\) edge-disjoint paths
+that lead from the cut to a high vertex inside the set.
+
+\emph{The base.} When the high vertices are pairwise
+\(h\)-edge-connected, Dvo\v{r}\'ak and Wollan show that, after a bounded
+number of them are set aside, the others can be arranged along a line
+\(x_1,\ldots,x_n\) so that fewer than \(w\) edges pass by each \(x_i\), for
+a constant \(w\)~\cite[Theorem~5]{dw}. The chain of Figure~\ref{fig:toy}
+is the model. In Section~\ref{sec:reduction} we reduce the base to graphs
+with such a line in which, moreover, at least \(2w\) edges cross the line
+between each two successive \(x_i\). The connectivity provides these
+edges at all but a bounded number of places, where we add them.
+
+Section~\ref{sec:line} compares two graphs of this kind. We subdivide
+every bypassing edge once for each vertex it bypasses, as at \(y\) in the
+figure, so that the graph falls into \emph{bands}, one between each two
+successive high vertices. One would like to compare two graphs band by
+band, each band of the smaller graph with a band of the larger. This
+fails because the larger graph has bands left over, and a path that
+crosses a skipped band can be forced to continue along one particular
+edge on the far side. An edge that bypasses the next high vertex has to
+be followed, while the other edges can be paired freely at that vertex.
+
+Our first two steps make the two kinds of edges visible in every
+band. We fix a minimum cut between the two ends of the band and find
+edge-disjoint paths across the band, one through each edge of the cut,
+such that every subdivision vertex is an end of one of them
+(Lemma~\ref{lem:packing}). This cut can be arbitrarily large, so its
+edges cannot be ordered at a marked vertex as in the descent. Each end
+of the band has fewer than \(w\) subdivision vertices, however, so fewer
+than \(2w\) paths end at one. Going from band to band, we give \(2w\)
+colours to paths of each band, including all these, so that each colour
+forms one trail along the whole line (Lemma~\ref{lem:colours}). The
+other paths, which begin and end at high vertices, are \emph{ordinary},
+as are their cut edges, and we record only their number.
+
+The third step joins comparisons across skipped bands
+(Lemma~\ref{lem:join} and Figure~\ref{fig:join}). We compare the part of
+a band on the left of its cut with the left part of a band of the larger
+graph, and the part on its right with the right part of a later band. A
+cut edge of a given colour is then matched at both ends with the edge of
+the same colour, and the trail of that colour in the larger graph joins
+the two. The ordinary cut edges are matched with ordinary ones, so that
+at each skipped high vertex we may pair them as we need.
+
+The gap condition for sequences supplies, for each band of the smaller
+graph, an interval of bands of the larger to compare it with, each with
+at least as many ordinary paths. It is the case of paths in the theorem
+of K\v{r}\'i\v{z}, which Liu and Muzi used in this form~\cite{kriz,lm}.
+Because every path
+of these families crosses the cut of its band exactly once, the joining
+trails
+stay outside the two parts that carry the images, so they avoid every
+chosen vertex. The overview leaves out the high vertices that are set
+aside before the others are arranged along a line, which we replace by
+vertices of degree one and restore at the end.
+
+\subsection{What we use and what is new}
+The structural input is due to Wollan and to Dvo\v{r}\'ak and Wollan.
+Wollan stated that splitting a graph along an edge cut creates no new
+immersions when each side has edge-disjoint paths from the cut edges to
+one of its vertices~\mbox{\cite[Lemma~3]{wollan}}.
+Dvo\v{r}\'ak and Wollan used this to describe the graphs that exclude a
+fixed strong immersion, with the linear arrangement of highly connected
+vertices as the main step~\mbox{\cite[Theorems~4 and~5]{dw}}. Marx and Wollan had
+similarly described highly edge-connected graphs with no strong clique
+immersion~\cite[Theorem~7.6]{mw}, and the arrangement rests on a
+separator theorem of Dvo\v{r}\'ak and Klimo\v{s}ov\'a for graphs that
+exclude a fixed strong immersion~\mbox{\cite[Theorem~5]{dk}}. We use the
+arrangement only through the statement of~\mbox{\cite[Theorem~5]{dw}}, which we
+quote as Theorem~\ref{thm:dw}.
+
+For the descent, the closest earlier arguments are Andreae's and one for
+Eulerian digraphs. Andreae split a minimal bad sequence of rooted
+labelled graphs into rooted branches, let each branch inherit the label
+of the root of its parent, and immersed a branch in its parent along
+edge-disjoint paths~\cite[pp.~296--297]{andreae86}. Cavallaro,
+Kawarabayashi and Kreutzer
+contract one side of a cut to a vertex, order the cut edges, transport the
+order along a linkage and immerse the smaller rooted piece in the larger
+one~\mbox{\cite[Definition~3.30 and Claims~6.2.3--6.2.4]{ckk}}.
+Lunel and Maria argue similarly for plane graphs, where the cut edges are
+subdivided on a boundary curve and carry the circular order of the
+embedding~\cite[Section~6]{lunel}.
+
+The last two papers apply the argument to graphs of bounded carving
+width, which bounds the degrees of a loopless graph. Our rooted graphs
+have no uniform degree bound. For paths through a side with no image,
+Cavallaro, Kawarabayashi and Kreutzer record at the new vertex which
+linkages that side allows~\mbox{\cite[Definition~3.33]{ckk}}, whereas
+we route them along the paths that witness the minimum cut. The use of
+smaller rooted graphs as labels is also found in the work of
+Liu and Thomas~\cite{lt}. Robertson and Seymour~\cite[(3.3)]{rs4} and
+Geelen, Gerards and Whittle~\cite{ggw} compare two graphs through the
+rooted parts of their decompositions.
+
+For the bands, Liu and Muzi used the gap theorem to keep the
+capacity of bundles of parallel edges across skipped vertices of a
+directed path~\cite[Lemma~3.2]{lm}. Chudnovsky and Seymour used a
+gap theorem to route ordered sets of crossing edges across skipped
+vertices of a tournament~\cite[Theorem~2.2 and Sections~4--5]{cs}. These
+orders agree along paths between cuts of equal size with no smaller cut
+between~\mbox{\cite[(5.1)]{cs}}. Giannopoulou, Pilipczuk, Raymond, Thilikos
+and Wrochna used such paths to delete part of an undirected graph and
+rejoin the rest~\mbox{\cite[proof of Theorem~4]{gprtw}}. To join separate immersions of a
+series-parallel block's two truncations, Liu and Muzi could freely
+pair selected cut edges in distinct blocks~\mbox{\cite[proof of Lemma~5.1, Claims~1--2]{lm}}.
+In our bands, bypassing edges can force continuations. To our knowledge,
+tracking these with \(2w\) colours across cuts of unbounded size is new.
+We still pair ordinary paths freely at skipped high vertices
+(Lemmas~\ref{lem:packing}, \ref{lem:colours} and~\ref{lem:join}).
+
+In Section~\ref{sec:architecture} we deduce Theorem~\ref{thm:main} from
+Theorem~\ref{thm:ordered}, and Theorem~\ref{thm:ordered} from two
+propositions. The descent, Proposition~\ref{prop:descent}, rests on the
+gluing lemma and on a minimal bad sequence of rooted graphs
+(Section~\ref{sec:tree}). The base, Proposition~\ref{prop:base}, follows
+in Section~\ref{sec:reduction} from the structure theorem and from
+Theorem~\ref{thm:line} on graphs with a line of sites, which
+Section~\ref{sec:line} proves. Section~\ref{sec:tools} supplies the tools
+on quasi-orders and on prescribed incidences, and
+Section~\ref{sec:consequences} proves Corollary~\ref{cor:obstructions} and
+returns to the countable case. Appendix~\ref{app:checks} describes the
+Lean development, which proves Theorems~\ref{thm:main}
+and~\ref{thm:ordered}, and the finite tests.
+
+\section{Definitions and the reduction to an excluded clique}\label{sec:architecture}
+
+This section fixes the relation we compare graphs by, states the theorem
+for a fixed excluded clique, and derives both main theorems from two
+propositions proved later.
+
+\subsection{Strong immersions and ordered comparisons}
+From here on all graphs are undirected and, except in
+Section~\ref{sec:countable}, finite. Parallel edges are allowed, and
+they are distinct edges, so that degrees and the sizes of cuts count them
+separately. Loops are allowed in Theorem~\ref{thm:main} and
+Corollary~\ref{cor:obstructions} and in their proofs, in the definition
+of a strong immersion and in the first statement of
+Lemma~\ref{lem:compose} with its proof. All other graphs are loopless.
+
+A \emph{trail} is a walk, possibly of length zero, that uses
+no edge twice, a \emph{path} is a trail that visits no vertex twice, and
+a \emph{circuit} is a closed trail of positive length whose vertices are
+distinct, except that the first is also the last. A loop is a circuit,
+as are two parallel edges.
+
+A \emph{strong immersion} of \(H\) in \(G\) consists of an injection
+\(\phi\colon V(H)\to V(G)\) and a \emph{route} in \(G\) for every edge of
+\(H\). The route of an edge with ends \(u\ne v\) is a path from
+\(\phi(u)\) to \(\phi(v)\), and the route of a loop at \(v\) is a circuit
+through \(\phi(v)\). The routes are pairwise edge-disjoint, and a route
+meets the set \(\phi(V(H))\) of \emph{branch vertices} only in the images
+of the ends of its edge.
+
+When we construct an immersion, we often obtain for an edge with distinct
+ends only a trail that meets the branch vertices at its first and at its
+last vertex and nowhere else. Such a trail contains a path with the same
+first and the same last edge, and we take this path as the route. To find
+it, we delete the part of the trail between two occurrences of a vertex
+for as long as some vertex occurs twice. The first and the last vertex
+occur only once, so the first and the last edge are never deleted.
+Likewise, a closed trail of positive length that meets the branch
+vertices only at its base contains a circuit through the base. We obtain
+it by the same deletions from the part of the trail up to its first
+return to the base.
+
+For a set \(X\) of vertices of \(G\) we write \(\delta_G(X)\) for the set
+of edges with exactly one end in \(X\), the \emph{boundary edges} of
+\(X\) in \(G\). Two distinct vertices are
+\emph{\(k\)-edge-connected} in \(G\) if every set \(X\) that contains
+exactly one of them has \(|\delta_G(X)|\ge k\), which by Menger's theorem
+means that \(k\) pairwise edge-disjoint paths join them. We use Menger's
+theorem also for two disjoint sets of vertices: the largest number of
+pairwise edge-disjoint paths from one set to the other equals the least
+number of edges that separate the two sets.
+
+A quasi-order is a \emph{well-quasi-order} if every infinite sequence of
+its elements has an earlier term that lies below a later one, and we call
+a sequence without such a pair \emph{bad}. We use the standard facts that
+finite sets ordered by equality, finite products and finite disjoint
+unions of well-quasi-orders are well-quasi-orders, and that an infinite
+sequence in a well-quasi-order has an infinite nondecreasing subsequence.
+
+The comparison for loopless graphs carries extra data. For a
+well-quasi-order \(Q\), we consider loopless graphs in which every vertex
+has a label in \(Q\) and some vertices are \emph{marked}, each marked
+vertex with a linear order on its incident edges. An \emph{ordered
+comparison} from such a graph \(H\) to another such graph \(G\) is a
+strong immersion of \(H\) in \(G\) with three further properties. The
+label of each vertex of \(H\) lies below the label of its image. A vertex
+is marked if and only if its image is, and then the two have the same
+degree. Finally, the route of the \(\ell\)th edge at a marked vertex
+\(v\) contains the \(\ell\)th edge at \(\phi(v)\). A marked vertex that
+is not an image puts no condition on the routes through it.
+
+Marked vertices will have bounded degree, and the proof ties the bound to
+a threshold. Throughout the paper \(h\) denotes an integer, whose range
+we fix in Section~\ref{sec:fixed}. A vertex is \emph{high} if its degree
+is at least \(h\) and \emph{low} otherwise, and a \emph{decorated graph}
+is a loopless graph with labels in \(Q\) and with marks as above in which
+every marked vertex is low. We say that a class of loopless graphs has
+the \emph{ordered well-quasi-ordering property} if, for every
+well-quasi-order \(Q\), every infinite sequence of decorated graphs from
+the class contains an ordered comparison from an earlier term to a later
+one. The property thus refers to the threshold \(h\).
+
+\begin{lemma}\label{lem:compose}
+Strong immersion is transitive, and the composition of two ordered
+comparisons is an ordered comparison.\keepwithnext
+\end{lemma}
+
+\begin{proof}
+Suppose that \(\phi\) immerses \(H\) in \(G\) and that \(\psi\) immerses
+\(G\) in \(G'\). In the route of an edge \(e\) of \(H\) we replace every edge by
+its own route in \(G'\) and obtain a trail \(T_e\) in \(G'\), and these
+trails are pairwise edge-disjoint because the routes of each immersion
+are. A route of \(\psi\) meets \(\psi(V(G))\) only at the images of the
+ends of its edge. Hence the vertices of \(\psi(V(G))\) on \(T_e\) are the images
+of the vertices on the route of \(e\), in the same order, and so
+\(T_e\) meets \(\psi\phi(V(H))\) only at its first and its last vertex.
+
+By the remark on trails, \(T_e\) contains a path between the images
+of the ends of \(e\), or a circuit through the image of its base when
+\(e\) is a loop. These paths and circuits form a
+strong immersion of \(H\) in \(G'\) with vertex map \(\psi\phi\). Labels,
+marks and degrees compose, and the first edge of \(T_e\) at the image of
+a marked vertex is the edge the two orders prescribe.
+\end{proof}
+
+\subsection{The theorem for a fixed clique}\label{sec:fixed}
+
+\begin{theorem}\label{thm:ordered}
+For every integer \(t\ge3\), every well-quasi-order \(Q\) and every
+integer \(D\ge0\), the finite loopless graphs with no strong immersion of
+\(K_t\), with labels from \(Q\) and with marks at some vertices of degree
+at most \(D\), are well-quasi-ordered by ordered comparison.
+\end{theorem}
+
+For the proof we fix \(t\ge3\). The theorem of Dvo\v{r}\'ak and Wollan,
+which we state as Theorem~\ref{thm:dw}, provides integers \(a,w,p\ge1\)
+that depend only on \(t\), and we put \(b=2w\). The threshold may be any
+integer \(h\ge8w\). It stays fixed until the proof of
+Theorem~\ref{thm:ordered} chooses its value, and
+Table~\ref{tab:constants} lists the constants.
+
+\begin{table}[htbp]
+\centering
+\caption{The constants of the proof. All but \(h\) and \(k\) depend
+only on \(t\).}\label{tab:constants}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Constant & Role \\
+\midrule
+\(t\) & the graphs of \(\G\) have no strong immersion of \(K_t\) \\
+\(a,w,p\) & the constants of Theorem~\ref{thm:dw} for \(t\) \\
+\(b=2w\) & number of colours, and lower bound for the cuts across a line of sites \\
+\(h\ge8w\) & a vertex is high if its degree is at least \(h\) \\
+\(k\) with \(1\le k<h\) & number of edges of the cuts in the descent \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We write \(\G\) for the class of connected loopless graphs with no strong
+immersion of \(K_t\) and, for \(k\ge1\), we write \(\G^k\subseteq\G\) for
+the graphs in which every two high vertices are \(k\)-edge-connected. A
+graph with fewer than two high vertices satisfies the condition for every
+\(k\), and every connected graph satisfies it for \(k=1\), so that
+\(\G^1=\G\). We derive the theorem from a base case at high connectivity
+and a descent in \(k\).
+
+\begin{proposition}\label{prop:base}
+For every integer \(h\ge8w\), the class \(\G^h\) has the ordered
+well-quasi-ordering property for the threshold \(h\).
+\end{proposition}
+
+\begin{proposition}\label{prop:descent}
+Let \(h\ge8w\) and \(1\le k<h\). If \(\G^{k+1}\) has the ordered
+well-quasi-ordering property, then so does \(\G^k\).
+\end{proposition}
+
+We prove Proposition~\ref{prop:descent} in Section~\ref{sec:tree}, where
+graphs are cut along \(k\) edges, and Proposition~\ref{prop:base} in
+Sections~\ref{sec:reduction} and~\ref{sec:line}, where graphs are
+compared along a line.
+
+\begin{proof}[Proof of Theorem~\ref{thm:ordered}]
+For the given \(D\) we choose the threshold \(h=\max\{8w,\,D+1\}\). A
+vertex of degree at most \(D\) is then low, so the graphs of the theorem
+are decorated graphs. By Proposition~\ref{prop:base} and \(h-1\)
+applications of Proposition~\ref{prop:descent}, the class \(\G^1=\G\) has
+the ordered well-quasi-ordering property. Every component of a loopless
+graph with no strong immersion of \(K_t\) belongs to \(\G\), and by
+Lemma~\ref{lem:unions} the property passes from a class to all the finite
+disjoint unions of its members.
+\end{proof}
+
+\subsection{Loops}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Suppose that \(G_1,G_2,\ldots\) is a bad sequence, and let \(t\) be the
+larger of \(3\) and \(|V(G_1)|+2|E(G_1)|\). We immerse \(G_1\) in \(K_t\)
+by an injection of its vertices, routing every edge with distinct ends
+through one further vertex of the clique and every loop along a triangle
+through two further vertices, where the further vertices are different
+for different edges. These routes are pairwise edge-disjoint, and the
+further vertices are not branch vertices, so the immersion is strong. If
+\(K_t\) had a strong immersion in some \(G_j\) with \(j\ge2\), then by
+Lemma~\ref{lem:compose} so would \(G_1\), contrary to the choice of the
+sequence. Hence no \(G_j\) with \(j\ge2\) has a strong immersion of
+\(K_t\).
+
+We now delete the loops of every \(G_j\) with \(j\ge2\) and label each
+vertex by the number of loops it had, as Robertson and Seymour do for
+weak immersion~\cite[Section~1]{rs23}. The resulting graphs \(G_j^-\) are
+loopless subgraphs of the \(G_j\), so they have no strong immersion of
+\(K_t\), and their labels come from the well-quasi-order \(\N\).
+Theorem~\ref{thm:ordered}, with no marked vertices, yields \(2\le i<j\)
+and a strong immersion of \(G_i^-\) in \(G_j^-\) under which no vertex is
+sent to a vertex with fewer loops. We send the loops at each vertex of
+\(G_i\) to different loops at its image, each of which is a circuit
+through that image, and obtain a strong immersion of \(G_i\) in \(G_j\),
+which contradicts the choice of the sequence.
+\end{proof}
+
+We let the first graph fix the clique because the constants of the
+structure theorem depend on the excluded graph. A bound on a cut or on a
+degree that grew along the sequence would be of no use, since the gap
+condition and the bounded-degree theorem compare graphs that share one
+set of constants.
+
+\section{Tools}\label{sec:tools}
+
+The proof rests on three lemmas about quasi-orders and two about graphs
+in which the edges at some vertices are prescribed. All five are known
+or routine. We prove them here, in the forms that the later sections
+use, so that the comparison of graphs in Sections~\ref{sec:tree}
+to~\ref{sec:line} needs only Menger's theorem, standard facts
+about well-quasi-orders and the two imported
+theorems, Theorem~\ref{thm:dw} and the marked hypergraph theorem of
+Robertson and Seymour.
+
+\subsection{Minimal bad sequences}
+The first lemma is the minimal bad sequence argument of
+Nash-Williams~\cite{nash63}. We apply it once in this section and once
+in Section~\ref{sec:tree}.
+
+\begin{lemma}\label{lem:minimal}
+Let \(\le\) be a quasi-order on a set \(\mathcal X\) of finite objects,
+each with a size in \(\N\), and let every \(X\in\mathcal X\) have a set of
+\emph{children} in \(\mathcal X\), each of which is smaller than \(X\) and
+lies below \(X\). If \(\mathcal X\) is not a well-quasi-order, then it has
+a bad sequence \(X_1,X_2,\ldots\) such that the children of all its terms
+together form a well-quasi-order.
+\end{lemma}
+
+\begin{proof}
+We choose \(X_1\) as small as possible among the first terms of bad
+sequences, then \(X_2\) as small as possible among the second terms of
+bad sequences that begin with \(X_1\), and so on. Suppose that the
+children admit a bad sequence \(Y_1,Y_2,\ldots\), where \(Y_m\) is a
+child of \(X_{i(m)}\). Discarding an initial part of this sequence, we
+may assume that \(i(1)\le i(m)\) for all \(m\). Then the sequence
+\(X_1,\ldots,X_{i(1)-1},Y_1,Y_2,\ldots\) is bad, because a relation
+\(X_j\le Y_m\) with \(j<i(1)\) would give \(X_j\le Y_m\le X_{i(m)}\)
+with \(j<i(m)\). Since \(Y_1\) is smaller than \(X_{i(1)}\), this
+contradicts the choice of the term \(X_{i(1)}\).
+\end{proof}
+
+\subsection{The gap condition for sequences}
+The second lemma compares sequences whose successive terms are joined by
+links with weights, and an embedding may skip a stretch of the larger
+sequence only if every link of that stretch is at least as heavy as the
+link it replaces. This is the case of paths in the gap theorem of
+K\v{r}\'i\v{z} for trees~\mbox{\cite[Corollary~1.8 and Theorem~3.4]{kriz}}, which Liu and Muzi state for
+rooted trees~\mbox{\cite[Theorem~2.1]{lm}} and apply to directed
+paths~\mbox{\cite[Lemma~3.2]{lm}}. For weights that are natural
+numbers it has a short proof by Lemma~\ref{lem:minimal}, which we
+include.
+
+A \emph{weighted path} over a well-quasi-order \(Q\) is a finite nonempty
+sequence of \emph{nodes} with labels in \(Q\), in which every two
+successive nodes are joined by a \emph{link} with a weight in \(\N\). An
+\emph{embedding} of a weighted path \(P\) in a weighted path \(P'\) is a
+strictly increasing map \(\eta\) from the nodes of \(P\) to those of
+\(P'\) with two properties. The label of every node lies below the label
+of its image, and for every two successive nodes \(u,u'\) of \(P\), every
+link of \(P'\) between \(\eta(u)\) and \(\eta(u')\) has weight at least
+the weight of the link from \(u\) to \(u'\).
+
+\begin{lemma}\label{lem:gap}
+For every well-quasi-order \(Q\), the weighted paths over \(Q\) are
+well-quasi-ordered by the embedding relation defined above.
+\end{lemma}
+
+\begin{proof}
+Embeddings compose, so they define a quasi-order. We measure a path by
+its number of nodes. In every path with at least two nodes we fix a link
+of minimum weight, and we let the children of the path be the two
+paths into which the removal of this link divides it.
+Both are smaller, and the inclusion embeds them in the path. Suppose
+that the lemma fails, and let \(P_1,P_2,\ldots\) be a bad sequence as in
+Lemma~\ref{lem:minimal}, so that the children of its terms together form
+a well-quasi-order \(\mathcal S\).
+
+Only finitely many \(P_i\) have a single node, since among infinitely
+many the label of one would lie below the label of a later one, and the
+earlier path would then embed in the later. For each of the others we
+write \(\mu_i\) for the weight of the link we fixed and \(P_i^-\) and
+\(P_i^+\) for the children before and after it. The triples
+\((P_i^-,\mu_i,P_i^+)\) lie in the well-quasi-order
+\(\mathcal S\times\N\times\mathcal S\), so there are \(i<j\) for which
+\(P_i^-\) embeds in \(P_j^-\), \(P_i^+\) embeds in \(P_j^+\), and
+\(\mu_i\le\mu_j\).
+Together the two embeddings map the nodes of \(P_i\) to those of \(P_j\).
+The only link of \(P_i\) for which the condition on weights is new is the
+one of weight \(\mu_i\) between \(P_i^-\) and \(P_i^+\). Every link of
+\(P_j\) has weight at least \(\mu_j\ge\mu_i\), so the condition holds,
+and \(P_i\) embeds in \(P_j\), a contradiction.
+\end{proof}
+
+When all weights are zero, an embedding is an order-preserving injection
+that lowers no label, and Lemma~\ref{lem:gap} is Higman's lemma for
+nonempty finite sequences~\mbox{\cite[Theorem~4.3]{higman}}. In this form it gives the third
+lemma.
+
+\begin{lemma}\label{lem:unions}
+If a class \(\mathcal C\) of loopless graphs has the ordered
+well-quasi-ordering property, then so does the class of finite disjoint
+unions of members of \(\mathcal C\).
+\end{lemma}
+
+\begin{proof}
+We fix \(Q\) and an infinite sequence of decorated graphs, each of which
+is a disjoint union of members of \(\mathcal C\). For every term we fix
+one way to write it as such a union, and we call the members that occur
+its \emph{summands}. A term without summands has no vertices, and the
+empty map is an ordered comparison from it to the next term, so we may
+assume that every term has a summand.
+
+By Lemma~\ref{lem:compose} and the hypothesis, the decorated members of
+\(\mathcal C\) are well-quasi-ordered by ordered comparison. We write
+each term of the sequence as a weighted path whose nodes are labelled by
+its summands, in any order, and whose links have weight zero.
+Lemma~\ref{lem:gap} gives two of the terms, an earlier and a later one,
+and an injection from the summands of the first to those of the second
+with an ordered comparison from every summand to its partner. These
+comparisons use different summands of the later graph, and their union
+is an ordered comparison between the two terms.
+\end{proof}
+
+\subsection{Bounded degree}
+The fourth lemma is the case of bounded degree, which is a form of the
+marked hypergraph theorem of Robertson and Seymour.
+
+\begin{lemma}\label{lem:bounded}
+The class of loopless graphs of maximum degree less than \(h\) has the
+ordered well-quasi-ordering property.
+\end{lemma}
+
+In a decorated graph of this class every vertex may be marked. The
+theorem of Robertson and Seymour concerns hypergraphs, and we apply it to
+the hypergraph that has one vertex for each edge of the graph and one
+hyperedge for each vertex. When all hyperedges are marked, the theorem
+controls every incidence at every branch vertex, which is what makes the
+resulting immersion strong. Lunel and Maria observe that the same
+theorem gives a well-quasi-order for immersions that respect cyclic
+orders of incident edges in graphs of bounded
+degree~\cite[Section~3.2]{lunel}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:bounded}]
+The \emph{transpose} of a loopless graph \(G\) is the hypergraph with
+one vertex for each edge of \(G\) and one hyperedge for each vertex
+\(v\) of \(G\), incident with the edges of \(G\) at \(v\). Several
+hyperedges may have the same set of vertices, and this set may be empty.
+
+For decorated graphs \(G_1,G_2,\ldots\) of maximum degree less than \(h\)
+we apply the marked hypergraph theorem~\cite[Theorem~1.6]{rs23} to their
+transposes, with all hyperedges marked and with the bound \(h-1\) on
+their sizes. We label a
+hyperedge by the label of its vertex together with one bit that says
+whether the vertex is marked. We order it by the incidence order of
+its vertex if the vertex is marked and arbitrarily otherwise.
+
+The theorem provides \(i<j\) and the following objects. Every vertex
+\(v\) of \(G_i\) is sent to a vertex \(\phi(v)\) of \(G_j\), injectively,
+with a label at least that of \(v\) and with the same bit. Every edge
+\(e\) of \(G_i\) is sent to a nonempty set \(\Phi(e)\) of edges of
+\(G_j\) that is connected, in the sense that one can pass from any of its
+edges to any other through edges of the set that successively share an
+end. The sets \(\Phi(e)\) are pairwise disjoint. Moreover, because all
+hyperedges are marked, \(\phi(v)\) has the same degree as \(v\), and for every \(\ell\) the \(\ell\)th
+edge at \(\phi(v)\) lies in \(\Phi(e)\), where \(e\) is the \(\ell\)th edge
+at \(v\).
+
+Every edge at a vertex \(\phi(v)\) is thus accounted for. Hence, for an
+edge \(e\) with ends \(u\) and \(v\), the set \(\Phi(e)\) contains exactly one
+edge at \(\phi(u)\) and one at \(\phi(v)\), and no edge at any other
+vertex of the form \(\phi(x)\). Since \(\Phi(e)\) is connected, it
+contains a path from \(\phi(u)\) to \(\phi(v)\). This path passes
+through no other image, and it starts and ends with the two edges just
+described, so that these paths form an ordered comparison from \(G_i\)
+to \(G_j\).
+\end{proof}
+
+\subsection{Stubs}
+The fifth lemma removes vertices of unbounded degree by replacing them
+with vertices of degree one. We start from a set \(X\) of unmarked
+vertices of a decorated graph \(G\), each with a \emph{name} from a
+finite set, different vertices having different names. To \emph{split
+off} \(X\) is to delete the vertices of \(X\) and to give every edge that
+had an end \(x\in X\) a new end of degree one in its place, which we call
+a \emph{stub} of \(x\) and label by the name of \(x\). We write
+\(G\splitoff X\) for the result. The names are compared by equality and
+are not comparable with other labels. The stubs are unmarked, and all
+vertices outside \(X\) keep their degrees, labels, marks and orders. An
+edge between two vertices of \(X\) becomes a component with two stubs.
+
+\begin{lemma}\label{lem:stubs}
+Let \(X\) and \(X'\) be sets of unmarked vertices of decorated graphs
+\(H\) and \(G\), and let \(\xi\colon X\to X'\) be a bijection that
+preserves names and does not lower labels. Then every ordered comparison
+\(\psi\) from \(H\splitoff X\) to \(G\splitoff X'\) gives an ordered
+comparison from \(H\) to \(G\). Its vertex map is \(\psi\) outside \(X\)
+and \(\xi\) on \(X\), and its routes are those of \(\psi\), in which every
+stub is read as the vertex it stands for.
+\end{lemma}
+
+\begin{proof}
+By the labels, \(\psi\) sends the stubs of \(x\) to stubs of \(\xi(x)\)
+and all other vertices to vertices of \(G\) outside \(X'\). A stub has
+degree one, so it lies on a route only as an end, and only on the route
+of an edge at a stub. When we read the stubs as vertices of \(X'\), the
+routes therefore become paths in \(G\) between the images of the ends of
+their edges, and their interior vertices are neither in \(X'\) nor images
+under \(\psi\). The routes remain pairwise edge-disjoint, since the edges
+of \(G\) correspond to those of \(G\splitoff X'\). The conditions on
+labels hold by assumption, and those on marks are inherited, because the
+marked vertices lie outside \(X\) and \(X'\) and keep all their edges and
+their orders.
+\end{proof}
+
+\section{Gluing along cuts of \texorpdfstring{\(k\)}{k} edges}\label{sec:tree}
+
+In this section we prove Proposition~\ref{prop:descent}. Besides \(t\)
+and the threshold \(h\ge8w\), which are fixed as in
+Section~\ref{sec:fixed}, we fix \(k\) with \(1\le k<h\) and assume that
+\(\G^{k+1}\) has the ordered well-quasi-ordering property. The proof has three parts: a lemma that
+glues comparisons along cuts of \(k\) edges, a class of rooted graphs
+that can be cut into smaller graphs of the same class, and the minimal
+bad sequence argument for this class.
+
+\subsection{Ports and the gluing lemma}
+To \emph{consolidate} a set of vertices of a graph is to identify them to
+one vertex and to delete the loops that arise, while the remaining edges
+keep their identity. We apply this to a set \(Y\) of vertices of a
+decorated graph \(G\) with exactly \(k\) edges in \(\delta_G(Y)\),
+numbered from \(1\) to \(k\). We write \(G/Y\) for the graph obtained by
+consolidating \(Y\) to a vertex, the \emph{port} of \(Y\).
+The \emph{limb} \(\limb GY\) is obtained by consolidating
+\(V(G)\setminus Y\) instead, to a port that we call the \emph{root} of
+the limb. The edges at either port are the edges of \(\delta_G(Y)\).
+
+In both graphs the port is marked and carries the given order, which is
+possible because its degree \(k\) is less than \(h\). The other vertices
+keep their labels, marks and orders, and we specify the label of a port
+where it is needed. For a family \(\Y\) of pairwise disjoint sets of this
+kind we write \(G/\Y\) for the graph in which each of them is
+consolidated to its port.
+
+The gluing lemma starts from a comparison between two graphs of the form
+\(G/\Y\) and from comparisons between the limbs of the sets whose ports
+correspond, and it combines them into a comparison of the two whole
+graphs. A set of the larger graph whose port is not an image has no limb
+to be compared with. For such a set the lemma asks for paths that lead a
+route through the set.
+
+\begin{lemma}\label{lem:glue}
+Let \(G\) and \(G'\) be decorated graphs with families \(\Y\) and \(\Y'\)
+of pairwise disjoint sets of vertices, each with exactly \(k\) boundary
+edges in a fixed order. We write \(Y_c\) for the members of \(\Y\) and
+\(Y'_d\) for those of \(\Y'\). Suppose that the ports can be labelled, separately in each of the graphs
+below, such that all three of the following statements hold.
+\begin{enumerate}
+\item There is an ordered comparison \(\phi\) from \(G/\Y\) to \(G'/\Y'\)
+that sends the port of each \(Y_c\) to the port of some \(Y'_{\pi(c)}\)
+and no other vertex to a port.
+\item For every \(c\) there is an ordered comparison \(\phi_c\) from
+\(\limb G{Y_c}\) to \(\limb{G'}{Y'_{\pi(c)}}\) that sends the root to the
+root.
+\item Every \(Y'_d\) that is not of the form \(Y'_{\pi(c)}\) contains a
+vertex \(g\) and pairwise edge-disjoint paths \(R_e\) of \(G'\) inside
+\(Y'_d\), one for each \(e\in\delta_{G'}(Y'_d)\), from the end of \(e\)
+in \(Y'_d\) to \(g\).
+\end{enumerate}
+Then there is an ordered comparison from \(G\) to \(G'\) whose vertex map
+is \(\phi\) outside the sets \(Y_c\) and coincides with \(\phi_c\) on each
+set \(Y_c\).
+\end{lemma}
+
+\begin{proof}
+We call \(Y'_d\) \emph{matched} if it is of the form \(Y'_{\pi(c)}\). The
+map \(\pi\) is injective, because \(\phi\) is. The vertex map of the
+lemma sends the vertices outside the sets \(Y_c\) to vertices outside the
+sets \(Y'_d\) and each \(Y_c\) into \(Y'_{\pi(c)}\), so it is injective
+as well.
+
+An edge of \(G\) inside some \(Y_c\) keeps its route under \(\phi_c\).
+This route avoids the root of the limb, which is the image of the root
+and not of an end of the edge, and so it lies inside \(Y'_{\pi(c)}\).
+Every other edge \(f\) of \(G\) is an edge of \(G/\Y\), and we start from
+its route under \(\phi\), a path of \(G'/\Y'\), which we change in two
+ways.
+
+First, the path may pass through the port of some \(Y'_d\), entering by
+an edge \(e\) and leaving by an edge \(e'\). This set is unmatched,
+because the port of a matched set is an image under \(\phi\). We keep
+both edges and replace the port between them by \(R_e\) followed by
+\(R_{e'}\) backwards.
+
+Secondly, \(f\) may have an end \(x\) in some \(Y_c\). Then \(f\) has a
+position \(\ell\) in \(\delta_G(Y_c)\), and its route under \(\phi\)
+reaches the port of \(Y'_{\pi(c)}\) by the edge \(e'\) at position
+\(\ell\) there. In the limb, \(f\) is the \(\ell\)th edge at the root, so
+its route under \(\phi_c\) leaves the root by the same edge \(e'\) and
+leads to \(\phi_c(x)\). We remove the root and \(e'\) from this route and
+attach the rest, which lies inside \(Y'_{\pi(c)}\), at the end of \(e'\)
+in \(Y'_{\pi(c)}\). An edge \(f\) between two of the sets \(Y_c\) joins
+two ports of \(G/\Y\). Its route under \(\phi\) leads from one matched
+port to another, possibly along a single edge, and we extend it in this
+way at both ends.
+
+The resulting trails are pairwise edge-disjoint. Indeed, the two
+changes keep every edge of a route of \(\phi\) and add no edge of
+\(G'/\Y'\), and the routes of \(\phi\) are edge-disjoint.
+Inside an unmatched set the trails use the paths \(R_e\), one for each
+boundary edge on a route of \(\phi\). Inside a matched set
+\(Y'_{\pi(c)}\) they use routes of \(\phi_c\) alone, some
+without their first edge.
+
+It remains to locate the images. The routes of \(\phi\) avoid the images
+under \(\phi\) in their interior, and in particular they do not pass
+through the port of a matched set. An unmatched set contains no image.
+In a matched set, the route of an edge inside \(Y_c\) meets the images
+only at its ends, and the part of another trail that comes from a route
+of \(\phi_c\) meets them only in its last vertex \(\phi_c(x)\). Hence
+every trail meets the images only at its two ends, once each, and
+contains a route. The first and last edges of the trails are first and
+last edges of routes of \(\phi\) or of some \(\phi_c\), so the conditions
+on labels, marks and orders hold.
+\end{proof}
+
+\subsection{Planted graphs}
+A \emph{planted graph} is a decorated graph \(G\in\G\) with a marked
+vertex \(r\) of degree \(k\), its \emph{root}, such that the root and the
+high vertices of \(G\) are pairwise \(k\)-edge-connected. A \emph{rooted
+comparison} between planted graphs is an ordered comparison that sends
+the root to the root. A \emph{limb set} of \(G\) is a set \(Y\) of
+vertices that contains a high vertex and not the root, with
+\(|\delta_G(Y)|=k\) and with a vertex other than the root outside it.
+
+The limb of a limb set is again a planted graph, and one family of
+\(k\) edge-disjoint paths from the root to a high vertex of the limb set
+does three things at once (Figure~\ref{fig:planted}). It numbers the cut,
+it immerses the limb in the graph, and it supplies the paths that
+Lemma~\ref{lem:glue} needs for a set that is not matched. The second of
+these is the instance we need of Wollan's lemma on
+cuts~\cite[Lemma~3]{wollan}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{scope}
+\draw[rounded corners=6pt,fill=black!6,draw=black!45] (-0.6,-1.0) rectangle (3.0,1.0);
+\node at (1.2,1.3) {\small $V(G)\setminus Y$};
+\coordinate (r) at (0,0);
+\coordinate (c) at (4.2,0);
+\draw (r) -- (1.2,0.6) to[out=0,in=180] (3.0,0) -- (c);
+\draw (r) -- (1.2,0) to[out=0,in=180] (3.0,0.6) -- (c);
+\draw (r) -- (1.2,-0.6) -- (3.0,-0.6) -- (c);
+\fill (r) circle (2pt) node[left=3pt] {$r$};
+\draw[fill=white] (c) circle (2.4pt);
+\node at (0.52,0.5) {\scriptsize 1};
+\node at (0.62,0.13) {\scriptsize 2};
+\node at (0.52,-0.5) {\scriptsize 3};
+\node at (3.68,0.5) {\scriptsize 2};
+\node at (3.58,0.13) {\scriptsize 1};
+\node at (3.68,-0.5) {\scriptsize 3};
+\end{scope}
+\begin{scope}[xshift=6.6cm]
+\draw[rounded corners=6pt,fill=black!6,draw=black!45] (1.2,-1.0) rectangle (3.7,1.0);
+\node at (2.45,1.3) {\small $Y$};
+\coordinate (rc) at (0,0);
+\coordinate (g) at (3.1,0);
+\draw (rc) -- (1.2,0.6) to[out=0,in=150] (g);
+\draw (rc) -- (1.2,0) -- (g);
+\draw (rc) -- (1.2,-0.6) to[out=0,in=-150] (g);
+\draw[fill=white] (rc) circle (2.4pt);
+\fill (g) circle (2pt) node[right=3pt] {$g$};
+\node at (0.52,0.5) {\scriptsize 2};
+\node at (0.62,0.13) {\scriptsize 1};
+\node at (0.52,-0.5) {\scriptsize 3};
+\end{scope}
+\end{tikzpicture}
+\caption{Left: the graph \(G/Y\) for a limb set \(Y\) of a planted graph
+\(G\) with root \(r\), where the open circle is the port. Three
+edge-disjoint paths carry the order at \(r\) to the cut. Right: the limb
+\(\limb GY\), whose root has the same cut edges in the transported order.
+Three edge-disjoint paths lead on from the cut to a high vertex \(g\) of
+\(Y\). The limb will later label the port.}
+\label{fig:planted}
+\end{figure}
+
+\begin{lemma}\label{lem:limb}
+Let \(Y\) be a limb set of a planted graph \(G\) with root \(r\), and let
+\(g\) be a high vertex in \(Y\). Then \(\delta_G(Y)\) can be numbered such
+that the following hold, where the root of the limb receives the label of
+the root \(r\).
+\begin{enumerate}
+\item The limb \(\limb GY\) is a planted graph with fewer vertices than
+\(G\), and there is a rooted comparison from \(\limb GY\) to \(G\).
+\item There are pairwise edge-disjoint paths inside \(Y\) from the ends
+of the edges of \(\delta_G(Y)\) to \(g\), one for each edge.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since \(r\) and \(g\) are \(k\)-edge-connected, \(k\) pairwise
+edge-disjoint paths lead from \(r\) to \(g\). Each of them contains an
+edge of \(\delta_G(Y)\), so each contains exactly one, and every edge
+\(e\) of \(\delta_G(Y)\) lies on exactly one of the paths, which we call
+\(P_e\). The part of \(P_e\) before \(e\) runs outside \(Y\) and the part
+after \(e\) inside \(Y\). The parts after the edges \(e\) are the paths
+of the second statement. The paths \(P_e\) use all \(k\) edges at \(r\),
+and we give \(e\) the position that the first edge of \(P_e\) has in the
+order at \(r\).
+
+For the comparison of the first statement we take the identity on \(Y\)
+and send the root of the limb to \(r\). An edge inside \(Y\) is its own
+route, and the route of \(e\in\delta_G(Y)\) is the part of \(P_e\) from
+\(r\) up to and including \(e\). These routes are pairwise edge-disjoint,
+they meet \(Y\cup\{r\}\) only at their ends, and at the root they respect
+the order by the choice of the numbering.
+
+By Lemma~\ref{lem:compose} the limb has no strong immersion of \(K_t\).
+It is connected, and it has fewer vertices than \(G\), since at least two
+vertices were consolidated. The vertices of \(Y\) have the same degrees
+in the limb as in \(G\), and its root has degree \(k<h\), so the high
+vertices of the limb are those of \(G\) in \(Y\). A set of vertices of
+the limb that avoids its root has the same boundary in \(G\), where it
+avoids \(r\). A set that separates two of the vertices in question in
+the limb by fewer than \(k\) edges would therefore separate two of the
+corresponding vertices in \(G\), with \(r\) in place of the root of the
+limb. Hence the limb is a planted graph.
+\end{proof}
+
+The next lemma cuts a planted graph into limbs and a graph to which the
+assumption of this section applies. It chooses the limb sets with the
+largest union, because a family that is merely maximal under inclusion
+would not do. For \(k=1\), we take a path with the vertices \(r,u,v,w\)
+in this order and with the root \(r\), and we add enough pendant edges at
+\(u\), \(v\) and \(w\) to make these three vertices high. The vertex
+\(w\) and its pendant neighbours form a limb set that meets every other
+limb set, but after we consolidate it a single edge still separates the
+high vertices \(u\) and \(v\). The limb set that contains \(v\) and its
+pendant neighbours as well leaves \(u\) as the only high vertex.
+
+\begin{lemma}\label{lem:torso}
+Every planted graph \(G\) has a family \(\Y\) of pairwise disjoint limb
+sets such that \(G/\Y\) belongs to \(\G^{k+1}\), where the boundaries are
+numbered as in Lemma~\ref{lem:limb}.
+\end{lemma}
+
+\begin{proof}
+We choose a family \(\Y\) of pairwise disjoint limb sets, possibly empty,
+whose union has as many vertices as possible. The graph \(G/\Y\) is
+connected and loopless. It has a strong immersion in \(G\), which is the
+identity outside the limb sets, sends each port to a high vertex \(g\) of
+its limb set, and extends every edge at a port by the path of
+Lemma~\ref{lem:limb} that leads from its end to \(g\). Hence
+\(G/\Y\in\G\). The ports and the root have degree \(k<h\), and the other
+vertices have the same degree as in \(G\), so the high vertices of
+\(G/\Y\) are the high vertices of \(G\) that lie outside the limb sets.
+
+Suppose that two of these are separated in \(G/\Y\) by a set with at
+most \(k\) boundary edges. Passing to the complement if necessary, we
+may assume that the set does not contain the root, and we replace every
+port in it by its limb set. We obtain a set \(Z\) of vertices of \(G\)
+with the same boundary, which contains one of the two high vertices and
+neither the other nor the root. These two vertices are
+\(k\)-edge-connected in \(G\), so \(|\delta_G(Z)|=k\), and \(Z\) is a limb
+set. It contains every member of \(\Y\) that it meets. Replacing these
+members by \(Z\) gives a family with a larger union, since \(Z\) contains
+a high vertex outside all limb sets of \(\Y\). This contradicts the
+choice of \(\Y\).
+\end{proof}
+
+\subsection{The minimal bad sequence of planted graphs}
+The proof of the next proposition follows the minimal bad sequence
+method in the rooted form that Andreae gave it for strong
+immersion~\cite[pp.~296--297]{andreae86}, with the limbs as the smaller
+rooted graphs.
+
+\begin{proposition}\label{prop:planted}
+For every well-quasi-order \(Q\), the planted graphs with labels in \(Q\)
+are well-quasi-ordered by rooted comparison.
+\end{proposition}
+
+\begin{proof}
+Rooted comparisons compose, so they define a quasi-order. We measure a
+planted graph by its number of vertices. For every planted graph \(G\) we
+fix a family \(\Y\) as in Lemma~\ref{lem:torso}, and we let the children
+of \(G\) be the limbs \(\limb GY\) with \(Y\in\Y\). By
+Lemma~\ref{lem:limb} they are smaller planted graphs with a rooted
+comparison to \(G\). Suppose that the proposition fails, and let
+\(G_1,G_2,\ldots\) be a bad sequence as in Lemma~\ref{lem:minimal}, with
+families \(\Y_i\), so that the children of its terms form a
+well-quasi-order \(\mathcal S\).
+
+We decorate the graph \(G_i/\Y_i\) as follows. The port of
+\(Y\in\Y_i\) is labelled by the child \(\limb{G_i}Y\), an element of
+\(\mathcal S\). The other vertices keep their labels in \(Q\), with a
+tag that distinguishes the root of \(G_i\) from the rest. The labels thus
+come from a disjoint union of well-quasi-orders. Since the graphs
+\(G_i/\Y_i\) belong to \(\G^{k+1}\), there are \(i<j\) and an ordered
+comparison \(\phi\) from \(G_i/\Y_i\) to \(G_j/\Y_j\). It sends the root
+to the root, and it sends the port of each \(Y\in\Y_i\) to the port of
+some \(Y'\in\Y_j\) for which there is a rooted comparison from
+\(\limb{G_i}Y\) to \(\limb{G_j}{Y'}\). By the labels it sends no vertex
+that is not a port to a port.
+
+These are the first two hypotheses of Lemma~\ref{lem:glue}, and the
+third holds for every member of \(\Y_j\) by Lemma~\ref{lem:limb}. The
+lemma yields an ordered comparison from \(G_i\) to \(G_j\) that agrees
+with \(\phi\) on the root, which contradicts the choice of a bad
+sequence.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:descent}]
+Let \(G_1,G_2,\ldots\) be decorated graphs from \(\G^k\) with labels in
+\(Q\). If infinitely many of them belong to \(\G^{k+1}\), we are done by
+the assumption of this section. Otherwise we discard those that do. Each
+remaining graph \(G\) then has two high vertices \(u\) and \(v\) and a
+set \(Y\) with \(u\in Y\), \(v\notin Y\) and \(|\delta_G(Y)|=k\). We number
+\(\delta_G(Y)\) arbitrarily and give both ports a new label, the same in
+every graph.
+
+We claim that \(G/Y\) and \(\limb GY\) are planted graphs, whose roots are
+their ports. Both are connected, and as in the proof of
+Lemma~\ref{lem:limb} the \(k\) pairwise edge-disjoint paths from \(u\) to
+\(v\) give strong immersions of both in \(G\), which send the port to
+\(u\) or to \(v\). The port has degree \(k<h\), and the high vertices are
+those of \(G\) on the side that is kept. A set that separates two high
+vertices, or the port from a high vertex, by fewer than \(k\) edges would
+separate two high vertices of \(G\), with \(u\) or \(v\) in place of the
+port, which proves the claim.
+
+By Proposition~\ref{prop:planted} the pairs of planted graphs are
+well-quasi-ordered, so there are \(i<j\) with rooted comparisons from
+\(G_i/Y_i\) to \(G_j/Y_j\) and from \(\limb{G_i}{Y_i}\) to
+\(\limb{G_j}{Y_j}\). These are the hypotheses of
+Lemma~\ref{lem:glue} for the families \(\{Y_i\}\) and \(\{Y_j\}\), in
+which no set is unmatched. The lemma gives an ordered comparison from
+\(G_i\) to \(G_j\).
+\end{proof}
+
+The proof uses only one property of the marks: a port, which has
+degree \(k\), may be marked. It therefore gives the same implication when marks are
+allowed on the vertices of degree at most \(m\) instead of on the low
+vertices, for every fixed \(m\ge k\).
+
+\section{Reduction to a line of sites}\label{sec:reduction}
+
+In this section and the next we prove Proposition~\ref{prop:base}. The
+constants \(a,w,p\) and \(b=2w\) and the threshold \(h\ge8w\) are those
+of Table~\ref{tab:constants}. Most of the work concerns a class of graphs
+that is defined without reference to immersions. We first state the theorem for this class, then derive
+Proposition~\ref{prop:base} from it and from Theorem~\ref{thm:dw}, and
+prove it in Section~\ref{sec:line}. The reduction shows
+where the two defining properties of the class come from.
+
+\subsection{Lines of sites}
+A \emph{line of sites} in a loopless graph \(J\) is an ordering
+\(x_1,\ldots,x_n\) of its high vertices, with \(n\ge2\), that has the
+following two properties. We call the \(x_i\) the \emph{sites}.
+\begin{enumerate}
+\item[(S1)] For \(1<i<n\), some set of vertices of \(J-x_i\) contains
+\(x_1,\ldots,x_{i-1}\) and none of \(x_{i+1},\ldots,x_n\), and has fewer
+than \(w\) boundary edges in \(J-x_i\).
+\item[(S2)] For \(1\le i<n\), every set \(U\) of vertices of \(J\) that
+contains \(x_1,\ldots,x_i\) and none of \(x_{i+1},\ldots,x_n\) has
+\(|\delta_J(U)|\ge b\).
+\end{enumerate}
+We write \(\J\) for the class of loopless graphs that have a line of
+sites. In such a graph few edges pass by each site, by~(S1), while many
+edges lead from every initial part of the line to the rest, by~(S2). If
+we set the threshold aside and regard the three vertices of the chain of
+Figure~\ref{fig:toy} as sites, then both properties hold for \(w=2\) and
+\(b=4\): one edge passes
+by \(x_2\), and five edges leave each of the two sets \(\{x_1\}\) and
+\(\{x_1,x_2\}\).
+
+\begin{theorem}\label{thm:line}
+For all integers \(w\ge1\) and \(h\ge8w\), and with \(b=2w\), the class
+\(\J\) has the ordered well-quasi-ordering property for the threshold
+\(h\).
+\end{theorem}
+
+\subsection{The structural input}\label{sec:dw}
+We state the theorem of Dvo\v{r}\'ak and Wollan for the excluded graph
+\(K_t\) and with its definitions written out. In their terms, the
+vertices \(x_i\) and the sets \(D_i\) below form a path-like
+decomposition of \(G-A\) of width less than \(w\), in which the
+neighbourhood of every vertex of \(A\) is \(p\)-bounded.
+
+\begin{theorem}[{\cite[Theorem~5]{dw}}]\label{thm:dw}
+For every \(t\ge3\) there are integers \(a,w,p\ge1\) with the following
+property. Let \(G\) be a graph with no strong immersion of \(K_t\), and
+let \(W\) be a set of vertices that are pairwise \(w\)-edge-connected in
+\(G\). Then there are a set \(A\subseteq W\) with \(|A|\le a\), an
+ordering \(x_1,\ldots,x_n\) of \(W\setminus A\) and a partition of
+\(V(G)\setminus W\) into possibly empty sets \(D_0,\ldots,D_n\) such that
+the following hold, where
+\(M_i=\{x_1,\ldots,x_{i-1}\}\cup D_0\cup\cdots\cup D_{i-1}\).
+\begin{enumerate}
+\item For \(1\le i\le n\), fewer than \(w\) edges of \(G-A-x_i\) have
+exactly one end in \(M_i\).
+\item For every vertex of \(A\), its neighbours in \(G-A\) lie in at most
+\(p\) of the sets \(\{x_1\},\ldots,\{x_n\},D_0,\ldots,D_n\).
+\end{enumerate}
+\end{theorem}
+
+The first property bounds the number of edges that pass by a vertex
+\(x_i\), as~(S1) does. The theorem gives no lower bound for the cuts
+across the line, which~(S2) requires. For these we use the connectivity
+of \(W\) in \(G\), which controls all but a bounded number of places. In
+the situation of the theorem, with \(n\ge2\), we call an index \(i\) with
+\(1\le i<n\) \emph{weak} if \(G-A\) has a set \(U\) of vertices that
+contains \(x_1,\ldots,x_i\) and none of \(x_{i+1},\ldots,x_n\), with
+fewer than \(b\) boundary edges in \(G-A\).
+
+\begin{lemma}\label{lem:weak}
+If the vertices of \(W\) are pairwise \(h\)-edge-connected in \(G\), then
+at most \(2ap+1\) of the indices \(i\) with \(1\le i<n\) are weak.
+\end{lemma}
+
+\begin{proof}
+For a weak index \(i\), with a set \(U\) as in the definition, we
+consider a set between \(M_i\cup\{x_i\}\) and \(M_{i+1}\), namely
+\[
+ Z_i=(U\cap M_{i+1})\cup M_i\cup\{x_i\}.
+\]
+
+We
+claim that \(Z_i\) has fewer than \(b+2w=4w\) boundary edges in \(G-A\).
+To see this, we take such an edge, with an end \(u\) in \(Z_i\) and the
+other end \(v\) outside \(Z_i\). If \(u\in M_i\), then the edge is one of
+the fewer than \(w\) edges of \(G-A-x_i\) with exactly one end in \(M_i\),
+because \(v\) is neither \(x_i\) nor a vertex of \(M_i\). Otherwise \(u\)
+lies in \(U\cap M_{i+1}\), which contains \(x_i\). If now \(v\notin U\),
+then the edge is one of the fewer than \(b\) boundary edges of \(U\). If
+\(v\in U\), then \(v\) lies outside \(M_{i+1}\), since
+\(U\cap M_{i+1}\subseteq Z_i\), and \(v\ne x_{i+1}\), since
+\(x_{i+1}\notin U\). The edge is then one of the fewer than \(w\) edges
+of \(G-A-x_{i+1}\) with exactly one end in \(M_{i+1}\).
+
+For weak indices \(i<j\) we have
+\(Z_i\subseteq M_{i+1}\subseteq M_j\cup\{x_j\}\subseteq Z_j\). The set
+\(Z_j\setminus Z_i\) contains \(x_{i+1}\) and not \(x_i\). Each of its
+boundary edges in \(G-A\) is a boundary edge of \(Z_i\) or of \(Z_j\), so
+it has fewer than \(4w+4w=8w\le h\) of them. Since \(x_i\) and
+\(x_{i+1}\) are \(h\)-edge-connected in \(G\), some vertex of
+\(Z_j\setminus Z_i\) has a neighbour in \(A\). The set
+\(Z_j\setminus Z_i\) is contained in
+\(M_{j+1}\setminus(M_i\cup\{x_i\})\), so this vertex lies in one of the
+sets
+\[
+  D_i,\ \{x_{i+1}\},\ D_{i+1},\ \ldots,\ \{x_j\},\ D_j .
+\]
+
+By the second property in Theorem~\ref{thm:dw}, at most \(ap\) of the
+sets \(\{x_1\},\ldots,\{x_n\},D_0,\ldots,D_n\) contain a neighbour of a
+vertex of \(A\). For two successive weak indices \(i<j\) the list above
+contains one of them. The lists of different pairs of this kind are
+disjoint, except that the last set \(D_j\) of one list is the first set
+of the next. Each set therefore occurs in at most two lists, and there
+are at most \(2ap\) such pairs.
+\end{proof}
+
+\subsection{Padding, and the proof of Proposition~\ref{prop:base}}
+We now turn a decorated graph \(G\) of \(\G^h\) into a graph with a line
+of sites. Its set \(W\) of high vertices is
+pairwise \(h\)-edge-connected and \(h\ge w\), so Theorem~\ref{thm:dw}
+provides the set \(A\), the vertices \(x_1,\ldots,x_n\) and the sets
+\(D_0,\ldots,D_n\), which we fix for \(G\). The vertices of \(A\)
+are high and hence unmarked, and we give them different names. When
+\(n\ge2\), we obtain the \emph{padded graph} of \(G\) in two steps. We split off \(A\), and
+for every weak index \(i\) we add \(b\) new unmarked vertices of degree two, each
+joined to \(x_i\) and to \(x_{i+1}\), with a new label \emph{added} that
+is comparable only with itself.
+
+\begin{lemma}\label{lem:padding}
+The vertices \(x_1,\ldots,x_n\) form a line of sites in the padded graph
+\(J\) of \(G\).\keepwithnext
+\end{lemma}
+
+\begin{proof}
+The \(x_i\) are high in \(J\), and all other vertices are low,
+since only the \(x_i\) gain edges, the vertices outside \(W\) are low in
+\(G\), and stubs and added vertices have degree at most two.
+
+For~(S1) we extend \(M_i\) by the stubs and the added vertices that have
+a neighbour in \(M_i\). A stub has one neighbour, and an added vertex has
+two neighbours, which are successive sites. In \(J-x_i\) no edge at a
+stub or at an added vertex therefore has exactly one end in the extended
+set, and~(S1) follows from the first property in Theorem~\ref{thm:dw}.
+
+For~(S2), let \(U\) be a set of vertices of \(J\) as in that condition.
+If \(i\) is not weak, then at least \(b\) edges of \(G-A\) have exactly
+one end in \(U\), and these are edges of \(J\). If \(i\) is weak, then
+each of the \(b\) added vertices between \(x_i\) and \(x_{i+1}\) has an
+edge with exactly one end in \(U\).
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:base}]
+Let \(G_1,G_2,\ldots\) be decorated graphs from \(\G^h\) with labels in
+\(Q\). For each of them we fix \(A\), the vertices \(x_1,\ldots,x_n\) and
+the sets \(D_0,\ldots,D_n\) as above. Passing to a subsequence, we may
+assume that either \(n\le1\) in all the graphs or \(n\ge2\) in all of
+them.
+
+If \(n\le1\), then every graph of the sequence has at
+most \(a+1\) high vertices, and we may assume that their number is the
+same in all the graphs. We name the high vertices of each graph by
+numbers. Finite products of well-quasi-orders are well-quasi-orders, so
+we may also assume that the labels of the vertices with a given name do
+not decrease along the sequence. We split off the high vertices, which
+are unmarked. The resulting graphs have maximum degree below \(h\),
+so Lemma~\ref{lem:bounded} gives an ordered comparison between two of
+them, which Lemma~\ref{lem:stubs} turns into an ordered comparison from
+one graph of the sequence to a later one.
+
+If \(n\ge2\), then by Lemma~\ref{lem:weak} we may assume that
+all the graphs have the same number of weak indices and the same number
+of vertices in \(A\). We name these vertices by numbers and assume, as
+before, that the labels of the vertices of \(A\) with a given name do not
+decrease along the sequence. By
+Lemma~\ref{lem:padding} the padded graphs belong to \(\J\), and by
+Theorem~\ref{thm:line} there is an ordered comparison from the padded
+graph \(J\) of some term \(G_i\) to the padded graph \(J^*\) of a later
+term \(G_j\).
+
+This comparison sends added vertices to added vertices, and since both
+graphs have equally many of them, every added vertex of \(J^*\) is an
+image. The routes of the edges that are not incident with added vertices
+therefore avoid the added vertices of \(J^*\). When we delete the added
+vertices from both graphs, we thus keep an ordered comparison from
+\(G_i\) to \(G_j\), each with its set \(A\) split off. Marked vertices are not affected, because added vertices
+are adjacent only to sites. By Lemma~\ref{lem:stubs} we obtain an ordered
+comparison from \(G_i\) to \(G_j\).
+\end{proof}
+
+\section{Comparing graphs along a line of sites}\label{sec:line}
+
+In this section we prove Theorem~\ref{thm:line}. We fix integers
+\(w\ge1\) and \(h\ge8w\), put \(b=2w\), and let \(J\) be a decorated
+graph with a line of sites \(x_1,\ldots,x_n\) for these parameters. Its
+sites are high and hence unmarked, and all its other vertices are low. We
+cut \(J\) into bands between successive sites, find in every band a
+family of paths through every edge that passes by a site, colour these
+families consistently along the line, and cut the bands into pieces of
+bounded degree. Table~\ref{tab:objects} lists the objects that we attach
+to \(J\). From Section~\ref{sec:pieces} on, \(J^*\) is a second graph of
+this kind, whose objects we mark with a star.
+
+\begin{table}[htbp]
+\centering
+\caption{The objects of Section~\ref{sec:line}, for a graph \(J\) with
+sites \(x_1,\ldots,x_n\).}\label{tab:objects}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Object & Meaning \\
+\midrule
+shore \(L_i\) & a narrowest set between the earlier and the later sites in \(J-x_i\) \\
+bag \(B_i\) & the vertices between \(x_i\) and \(x_{i+1}\), that is, \(L_{i+1}\setminus(L_i\cup\{x_i\})\) \\
+wire & a subdivision vertex on an edge that bypasses a site \\
+boundary \(\bd_i\) & the site \(x_i\) and its wires \\
+band \(J'_i\) & the subgraph of the subdivided graph \(J'\) on \(\bd_i\cup B_i\cup\bd_{i+1}\) \\
+band cut \(K_i\) & a minimum cut of the band, with \(c_i\) edges and sides \(S_i\) and \(T_i\) \\
+packing \(\mathcal P_i\) & \(c_i\) edge-disjoint paths across the band, every wire an end \\
+colours \(1,\ldots,b\) & on \(b\) paths of each packing; the other paths are ordinary \\
+pieces of \(J'_i\) & the band and its two sides, with stubs for the sites and the cut edges \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Shores, bands and wires}\label{sec:layout}
+We first cut the line at each site, along a narrowest set of edges that
+pass by the site. For \(1<i<n\), a \emph{shore} at \(x_i\) is a set \(Z\)
+of vertices of \(J-x_i\) that contains \(x_1,\ldots,x_{i-1}\) and none of
+\(x_{i+1},\ldots,x_n\), and its \emph{cost} \(s_i(Z)\) is the number of
+edges of \(J-x_i\) with exactly one end in \(Z\). We choose \(L_i\) as a
+shore at \(x_i\) of least cost and, among these, with as few vertices as
+possible, so that \(s_i(L_i)<w\) by~(S1). At the two ends of the line we
+put \(L_1=\varnothing\) and \(L_n=V(J)\setminus\{x_n\}\). Dvo\v{r}\'ak and
+Wollan choose their separators in this way in the proof
+of~\cite[Theorem~5]{dw}, and the next lemma contains the case of
+consecutive indices of Claim~3 of that proof, whose uncrossing argument
+we repeat for our sets.
+
+\begin{lemma}\label{lem:shores}
+We have \(L_i\cup\{x_i\}\subseteq L_{i+1}\) for \(1\le i<n\).\keepwithnext
+\end{lemma}
+
+\begin{proof}\postdisplaypenalty=10000\relax
+The vertex \(x_i\) lies in \(L_{i+1}\) by the definitions, which also
+give the inclusion for \(i=1\) and for \(i=n-1\). For \(2\le i\le n-2\)
+we write \(Z=L_i\), \(Z'=L_{i+1}\) and \(F=Z\setminus Z'\). With
+\(e(X,X')\) for the number of edges of \(J\) between two disjoint sets
+\(X\) and \(X'\), counting the edges of each kind gives
+\[
+ s_i(Z)+s_{i+1}(Z')-s_i(Z\cap Z')-s_{i+1}(Z\cup Z')
+ =2\,e\bigl(F,Z'\setminus(Z\cup\{x_i\})\bigr)+e(F,\{x_i\})+e(F,\{x_{i+1}\}).
+\]
+The right side is not negative. The set \(Z\cap Z'\) is a shore at
+\(x_i\) and \(Z\cup Z'\) is a shore at \(x_{i+1}\), so neither has a
+smaller cost than \(Z\) or \(Z'\), respectively. Hence
+\(s_i(Z\cap Z')=s_i(Z)\), and \(Z\cap Z'=Z\), because \(Z\) has the
+fewest vertices among the shores at \(x_i\) of least cost.
+\end{proof}
+
+The \emph{bags} are the sets \(B_i=L_{i+1}\setminus(L_i\cup\{x_i\})\) for
+\(1\le i<n\), some of which may be empty. They depend on the shores, chosen of least cost for the sake of
+Lemma~\ref{lem:packing}, and in a padded graph they need not come from
+the sets \(D_i\) of Theorem~\ref{thm:dw}. By the lemma, the bags and the
+sites partition \(V(J)\) into \emph{parts}, and \(L_i\) is the union of
+the parts before \(\{x_i\}\) in the order
+\[
+ \{x_1\},\ B_1,\ \{x_2\},\ B_2,\ \ldots,\ B_{n-1},\ \{x_n\}.
+\]
+
+We say
+that an edge of \(J\) \emph{bypasses} the site \(x_i\) if its ends lie in
+parts on different sides of \(\{x_i\}\), that is, if it has one end in
+\(L_i\) and the other outside \(L_i\cup\{x_i\}\). Exactly \(s_i(L_i)\)
+edges bypass \(x_i\) when \(1<i<n\), and no edge bypasses \(x_1\) or
+\(x_n\). The sites that a given edge bypasses are consecutive.
+
+We subdivide every edge of \(J\) once for each site that it bypasses, and
+we assign the new vertices on the edge to these sites in their order
+along the line. We write \(J'\) for the resulting graph, and we call the
+new vertices \emph{wires} and the edges of \(J'\) that arise from an edge
+of \(J\) the \emph{segments} of that edge. The
+\emph{boundary} \(\bd_i\) consists of \(x_i\) and its wires, of which
+there are fewer than \(w\), and for \(1\le i<n\) the \emph{band} \(J'_i\)
+is the subgraph of \(J'\) induced on \(\bd_i\cup B_i\cup\bd_{i+1}\)
+(Figure~\ref{fig:bands}). In Figure~\ref{fig:toy} the wire \(y\) forms
+the boundary \(\bd_2\) together with \(x_2\), and each of the two bands
+consists of four parallel edges and one edge at \(y\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[rounded corners=6pt,fill=black!6,draw=black!45] (0.8,-0.75) rectangle (3.2,0.75);
+\draw[rounded corners=6pt,fill=black!6,draw=black!45] (4.8,-0.75) rectangle (7.2,0.75);
+\node at (2,-1.05) {\small $B_{i-1}$};
+\node at (6,-1.05) {\small $B_i$};
+\coordinate (u) at (2.7,0.3);
+\coordinate (v) at (5.3,0.3);
+\draw (u) to[out=45,in=180] (4,1.2) to[out=0,in=135] (v);
+\fill (u) circle (1.3pt);
+\fill (v) circle (1.3pt);
+\draw (0,0) -- (1.2,0.3);
+\draw (0,0) -- (1.2,-0.3);
+\draw (4,0) -- (2.8,-0.35);
+\draw (4,0) -- (2.8,-0.05);
+\draw (4,0) -- (5.2,-0.35);
+\draw (4,0) -- (5.2,-0.05);
+\draw (8,0) -- (6.8,0.3);
+\draw (8,0) -- (6.8,-0.3);
+\foreach \x/\l in {0/{x_{i-1}},4/{x_i},8/{x_{i+1}}}{\fill (\x,0) circle (2pt);}
+\node[below=4pt] at (0,0) {\small $x_{i-1}$};
+\node[below=4pt] at (4,0) {\small $x_i$};
+\node[below=4pt] at (8,0) {\small $x_{i+1}$};
+\draw[fill=white] (4,1.2) circle (2pt);
+\draw[dashed] (4,0.5) ellipse (0.42 and 1.2);
+\node at (4,2.0) {\small $\bd_i$};
+\draw[dashed] (6.15,-0.9) -- (6.15,1.45);
+\node at (6.15,1.7) {\small $K_i$};
+\node at (5.45,0.48) {\small $S_i$};
+\node at (6.75,0.02) {\small $T_i$};
+\draw[decorate,decoration={brace,mirror,amplitude=5pt}] (0,-1.45) -- (3.95,-1.45) node[midway,below=6pt]{\small $J'_{i-1}$};
+\draw[decorate,decoration={brace,mirror,amplitude=5pt}] (4.05,-1.45) -- (8,-1.45) node[midway,below=6pt]{\small $J'_i$};
+\begin{scope}[xshift=9.4cm,yshift=0.1cm,x=0.82cm,y=0.95cm]
+\draw[rounded corners=6pt,fill=black!6,draw=black!45] (1.5,-1.0) rectangle (4.3,1.0);
+\node at (2.9,-1.32) {\small $S_i\cap B_i$};
+\coordinate (s) at (0,0.75);
+\coordinate (x) at (0,-0.75);
+\coordinate (t) at (5.9,0);
+\foreach \a in {-34,0,34}{\draw (s) to[bend left=\a] (x);}
+\draw[line width=1.3pt] (s) -- (1.5,0.82) to[out=0,in=180] (4.3,0.7) -- (t);
+\draw[line width=1.3pt] (s) -- (1.5,0.5) to[out=0,in=180] (4.3,0.35) -- (t);
+\foreach \y in {-0.35,-0.62,-0.89}{\draw (x) -- (1.5,\y);}
+\foreach \y in {0,-0.35,-0.7}{\draw (4.3,\y) -- (t);}
+\draw[dashed] (1.15,0.9) ellipse (1.5 and 0.55);
+\fill (x) circle (2pt);
+\draw[fill=white] (s) circle (2pt);
+\draw[fill=white] (t) circle (2pt);
+\node at (-0.68,0.88) {\small $\sigma$};
+\node at (-0.45,-0.75) {\small $x_i$};
+\node at (6.25,0) {\small $\tau$};
+\node at (5.25,0.78) {\small $K_i$};
+\end{scope}
+\end{tikzpicture}
+\caption{Left: two bands of \(J'\). The three large filled circles are sites,
+and the shaded boxes are bags, drawn without their vertices and inner
+edges except for the two ends of an edge that bypasses \(x_i\). The open
+circle is the wire of \(x_i\) on this edge, and with \(x_i\) it forms the
+boundary \(\bd_i\). The dashed
+line is the band cut of \(J'_i\), with the two sides \(S_i\) and \(T_i\) of
+the band. Right: the auxiliary graph in the proof of
+Lemma~\ref{lem:packing} for \(m=2\) and \(c_i=5\), with three new edges
+between \(\sigma\) and \(x_i\). These and both wire paths (thick) leave
+every set that contains \(\sigma\) and neither \(x_i\) nor \(\tau\), such
+as the dashed one. The two sketches are independent and omit the degree and cut-size bounds.}
+\label{fig:bands}
+\end{figure}
+
+Every edge of \(J'\) lies in exactly one band. Indeed, an edge of \(J\)
+that bypasses no site has both ends in \(B_i\cup\{x_i,x_{i+1}\}\) for
+some \(i\), and the wires of a subdivided edge cut it into segments that
+each lead from one boundary to the next or end in the bag between two
+boundaries. In particular a wire of \(\bd_i\) has one edge in \(J'_{i-1}\)
+and one in \(J'_i\), all edges at a vertex of \(B_i\) lie in \(J'_i\), no
+edge joins two vertices of one boundary, and every edge of \(J\) has at
+most one of its segments in any one band.
+
+The next lemma shows that a cut across a band is as large as a cut
+across the whole line, so that~(S2) applies to it.
+
+\begin{lemma}\label{lem:capacity}
+Let \(S\) be a set of vertices of the band \(J'_i\) that contains
+\(\bd_i\) and is disjoint from \(\bd_{i+1}\). Then \(J\) has a set \(U\)
+of vertices that contains \(x_1,\ldots,x_i\) and none of
+\(x_{i+1},\ldots,x_n\) such that the edges of the band with exactly one
+end in \(S\) are segments of the edges of \(\delta_J(U)\), one of each.
+In particular at least \(b\) edges of the band have exactly one end in
+\(S\).
+\end{lemma}
+
+\begin{proof}
+Let \(U'\) consist of \(S\) and of the vertices of the bands before
+\(J'_i\). An edge of an earlier band has both ends in \(U'\) and an edge
+of a later band has none. Hence the edges of \(J'\) with exactly one end
+in \(U'\) are the edges of the band \(J'_i\) with exactly one end in
+\(S\). The segments of an edge of \(J\) form a path of \(J'\) between its
+ends, and at most one of them lies in \(J'_i\). The edge therefore has a
+segment with exactly one end in \(U'\) if and only if exactly one of its
+ends lies in \(U=U'\cap V(J)=L_i\cup\{x_i\}\cup(S\cap B_i)\), and then it
+has only one such segment. The set \(U\) contains \(x_1,\ldots,x_i\) and
+no later site, so that \(|\delta_J(U)|\ge b\) by~(S2).
+\end{proof}
+
+We write \(c_i\) for the least number of edges of the band \(J'_i\) with
+exactly one end in \(S\), over all sets \(S\) as in the lemma, so that
+\(c_i\ge b\). We fix a set \(S_i\) for which this number is attained. We
+call \(S_i\) the \emph{left side} of the band and its complement \(T_i\)
+in the band the \emph{right side}, and the set \(K_i\) of the \(c_i\)
+edges between the two sides is the \emph{band cut}. A \emph{crossing
+path} of the band is a path in \(J'_i\) from a vertex of \(\bd_i\) to a
+vertex of \(\bd_{i+1}\). By Menger's theorem, \(c_i\) is also the largest
+number of pairwise edge-disjoint crossing paths.
+
+\subsection{Paths through every wire}\label{sec:packing}
+A maximum family of crossing paths uses every edge of the band cut, but
+it need not use every wire. The next lemma provides a family that does.
+Its proof uses that the wires of a boundary come from a minimum cut, so
+that Menger's theorem links each of them to the next boundary.
+
+\begin{lemma}\label{lem:packing}
+The band \(J'_i\) has \(c_i\) pairwise edge-disjoint crossing paths, one
+through each edge of \(K_i\), such that every wire of
+\(\bd_i\cup\bd_{i+1}\) is an end of one of them. Each of these paths runs
+in \(S_i\) before its edge of \(K_i\) and in \(T_i\) after it.
+\end{lemma}
+
+\begin{proof}
+Let \(m\) be the number of wires of \(\bd_i\). We first find \(m\)
+pairwise edge-disjoint paths in the band, one from each wire of \(\bd_i\)
+to a vertex of \(\bd_{i+1}\). For this we may assume
+that \(m>0\), so that \(1<i<n\). The shores at \(x_i\) are the sets that
+separate the earlier from the later sites in \(J-x_i\), and \(L_i\) is
+one of least cost \(m\). By Menger's theorem \(J-x_i\) has \(m\) pairwise
+edge-disjoint paths from earlier to later sites. Each of them contains an
+edge that bypasses \(x_i\), so each contains exactly one, and every such
+edge lies on exactly one of the paths.
+
+We regard one of these paths as a path of \(J'\) and follow it from the
+wire of \(x_i\) on its bypassing edge onwards. From there on it has no
+vertex in \(L_i\cup\{x_i\}\) and no further wire of \(x_i\). All edges
+at a vertex of \(B_i\) lie in the band \(J'_i\), so the path stays in
+\(B_i\) until it reaches \(\bd_{i+1}\), which it does because it ends at
+a later site. Its part from the wire to its first vertex in \(\bd_{i+1}\)
+is a path of the band, and we call these \(m\) parts the \emph{wire
+paths} of \(\bd_i\).
+
+In the same way, the paths that Menger's theorem
+provides in \(J-x_{i+1}\), followed backwards from their wires of
+\(x_{i+1}\), give the wire paths of \(\bd_{i+1}\). They are pairwise
+edge-disjoint paths of the band from \(\bd_i\) to the wires of
+\(\bd_{i+1}\), one for each wire. The two families may share edges, and we use them separately, one on
+each side of the band cut.
+
+On the side \(S_i\) we need \(c_i\) pairwise edge-disjoint paths from
+\(\bd_i\) that end with the different edges of \(K_i\), such that every
+wire of \(\bd_i\) is the start of one of them. To find them, we form an
+auxiliary graph from the band by consolidating \(T_i\) to
+a vertex \(\tau\) and the wires of \(\bd_i\) to a vertex \(\sigma\), and
+by adding \(c_i-m\) new edges between \(\sigma\) and \(x_i\)
+(Figure~\ref{fig:bands}, right). This number is not negative, because the
+wire paths are crossing paths, and if \(m=0\), then \(\sigma\) is a new
+vertex. A wire of \(\bd_i\)
+has one edge in the band, so both \(\sigma\) and \(\tau\) have degree
+\(c_i\).
+
+We claim that, for every set of vertices that contains \(\sigma\) and
+not \(\tau\), at least \(c_i\) edges of the auxiliary graph have exactly
+one end in the set. If the set contains \(x_i\), this holds by the
+definition of \(c_i\). If it does not, these edges include the \(c_i-m\)
+new edges. They also include an edge of each of the \(m\) wire paths of
+\(\bd_i\), because the part of a wire path up to its first vertex in
+\(T_i\) is a path from \(\sigma\) to \(\tau\) in the auxiliary graph.
+
+By Menger's theorem the auxiliary graph has \(c_i\) pairwise
+edge-disjoint paths from \(\sigma\) to \(\tau\), which use every edge at
+\(\sigma\) and every edge at \(\tau\). In the band they give \(c_i\)
+pairwise edge-disjoint paths that start in \(\bd_i\), run in \(S_i\), and
+end with the different edges of \(K_i\). A path whose first edge is new
+starts at \(x_i\) once this edge is dropped, and every other path starts
+at the wire of its first edge, so that every wire of \(\bd_i\) is the
+first vertex of one of the paths.
+
+The same construction on the other side, with the wire paths of
+\(\bd_{i+1}\), gives \(c_i\) pairwise edge-disjoint paths that start with
+the different edges of \(K_i\), run in \(T_i\), and end in \(\bd_{i+1}\),
+one of them at each wire. Finally, for each edge of \(K_i\) we join the
+path that ends with it to the path that starts with it, keeping the edge
+once. A wire has only one edge in the band, so it is an end of the path
+that contains it.
+\end{proof}
+
+We fix such a family \(\mathcal P_i\) of crossing paths for every band
+and call it the \emph{packing} of the band. A site may be an interior
+vertex of a packing path, whereas a wire is always an end.
+
+\subsection{Colours}\label{sec:colours}
+A wire of \(\bd_i\) is the end of exactly one path of \(\mathcal P_{i-1}\)
+and of exactly one path of \(\mathcal P_i\). A route through the
+wire uses the last edge of the first and the first edge of the second,
+and the colours record which paths belong together in this way.
+
+\begin{lemma}\label{lem:colours}
+Every path of the packings \(\mathcal P_1,\ldots,\mathcal P_{n-1}\) can
+be given one of the colours \(1,\ldots,b\) or be left \emph{ordinary},
+such that the following hold.
+\begin{enumerate}
+\item Every band has exactly one path of each colour.
+\item Every path with an end at a wire is coloured, so that an ordinary
+path of \(\mathcal P_i\) leads from \(x_i\) to \(x_{i+1}\).
+\item The paths of one colour in two consecutive bands \(J'_{i-1}\) and
+\(J'_i\) have a common end in \(\bd_i\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We colour the packings one after the other, from \(\mathcal P_1\) to
+\(\mathcal P_{n-1}\). In the band \(J'_i\) we first let every path that
+starts at a wire of \(\bd_i\) inherit the colour of the path of
+\(\mathcal P_{i-1}\) that ends at this wire, which is coloured by the
+second property for \(J'_{i-1}\). Different wires are ends of different
+paths of \(\mathcal P_{i-1}\), so the inherited colours are different.
+Next we give further colours, different from these and from one another,
+to the paths that start at \(x_i\) and end at a wire of \(\bd_{i+1}\).
+This is possible because at most \(2(w-1)<b\) paths of the band meet a
+wire.
+
+Let \(q\) be the number of paths of \(\mathcal P_i\) that are coloured so
+far. Since \(c_i\ge b\), at least \(b-q\) paths are uncoloured, and they
+lead from \(x_i\) to \(x_{i+1}\). We give each of the \(b-q\) missing
+colours to one of them, which yields the first two properties. For the
+third, consider the paths \(P\) and \(P'\) of one colour in \(J'_{i-1}\)
+and in \(J'_i\). If \(P\) ends at a wire, then the path of
+\(\mathcal P_i\) that starts there has inherited its colour and is
+therefore \(P'\). If \(P'\) starts at a wire, then it has inherited the
+colour of the path that ends there, which is therefore \(P\). Otherwise
+both paths have the site \(x_i\) as an end.
+\end{proof}
+
+We fix such a colouring, in which by the third property the paths of one
+colour form a trail from \(x_1\) to \(x_n\), the \emph{trail of that
+colour}. A
+wire is an end of two paths of the packings, which have the same colour,
+and we give the wire this colour as well. Different wires of one boundary
+then have different colours. An edge of \(K_i\) lies on exactly one path
+of \(\mathcal P_i\), and we give it the colour of this path or call it
+ordinary. Hence the band cut \(K_i\) has one edge of each colour and
+\(c_i-b\) ordinary edges.
+
+In the chain of Figure~\ref{fig:toy}, again with its three vertices as
+sites and with \(w=2\) and \(b=4\), each band has a packing of five
+paths. One colour runs along the edge through
+\(y\), the other three colours use parallel edges through \(x_2\), and
+one ordinary path is left in each band.
+
+\subsection{Pieces of bounded degree}\label{sec:pieces}
+We cut \(J'\) into pieces of three kinds, in which all vertices are low,
+so that Lemma~\ref{lem:bounded} applies to them. When we compare a band
+with several successive bands of another graph in
+Section~\ref{sec:join}, its left piece goes to the first of them and its
+right piece to the last. With a single band, comparisons of the two
+pieces need not send an ordinary cut edge to the same edge of its band
+cut, and there we use the band piece.
+
+A piece has vertices of four sorts, whose labels we keep apart: labels of different sorts are
+not comparable. The vertices of \(B_i\) in a piece keep their labels, marks and
+orders and all their edges. The wires of \(\bd_i\) are
+labelled by the word \emph{left} and their colour, and those of
+\(\bd_{i+1}\) by \emph{right} and their colour. The other two sorts are
+stubs. Wires and stubs are unmarked, and their labels are compared by
+equality.
+\begin{itemize}
+\item The \emph{band piece} of \(J'_i\) is obtained from the band by
+splitting off its two sites, with the names \emph{left} for \(x_i\) and
+\emph{right} for \(x_{i+1}\).
+\item The \emph{left piece} of \(J'_i\) consists of the vertices of
+\(S_i\) and of the edges of the band with an end in \(S_i\). Every edge
+of \(K_i\) ends in a new vertex of degree one, a \emph{cut stub}, which
+is labelled by the colour of the edge or by the word \emph{ordinary}.
+Finally the site \(x_i\) is split off, with the name \emph{left}.
+\item The \emph{right piece} of \(J'_i\) is formed in the same way from
+\(T_i\) and \(x_{i+1}\), with the name \emph{right}.
+\end{itemize}
+Pieces have maximum degree below \(h\), because the vertices of a bag are
+low in \(J\) and keep their degrees, a wire has one edge in its band, and
+a stub has degree one. By Lemma~\ref{lem:bounded}, the pieces of each
+kind, from all graphs with a line of sites and labels in \(Q\), are
+well-quasi-ordered by ordered comparison.
+
+We now say what a comparison of pieces gives for the bands themselves,
+where \(J^*_j\) denotes a band of the subdivided graph \(J^{*\prime}\).
+In \(J'\) and in \(J^{*\prime}\) the vertices
+of \(J\) and of \(J^*\) keep their labels, marks and orders, with
+segments in place of edges, and we give all wires, which are unmarked,
+one new label. A \emph{left comparison} from a band \(J'_i\) to a band \(J^*_j\)
+consists of a map \(\alpha\) on \(S_i\) and of a path of \(J^*_j\), the
+route, for every edge of \(J'_i\) with an end in \(S_i\), and these have
+the following three properties.
+\begin{enumerate}
+\item[(H1)] The map \(\alpha\) sends \(S_i\) injectively into \(S^*_j\),
+the site \(x_i\) to \(x^*_j\), every wire to the wire of the same colour
+and every other vertex to a vertex of \(B^*_j\). It satisfies the
+conditions that an ordered comparison puts on labels and marks.
+\item[(H2)] The route of an edge \(uv\) with both ends in \(S_i\) is a
+path from \(\alpha(u)\) to \(\alpha(v)\) that runs inside \(S^*_j\). The route of an edge \(e\in K_i\) starts at the image of the
+end of \(e\) in \(S_i\) and runs inside \(S^*_j\) up to its last edge,
+which is an edge of \(K^*_j\) with the colour of \(e\), or an ordinary
+one if \(e\) is ordinary.
+\item[(H3)] The routes are pairwise edge-disjoint paths, they meet
+\(\alpha(S_i)\) only in the images of the ends of their edges, and they
+respect the orders at marked vertices.
+\end{enumerate}
+In~(H2) the route of an edge of \(K_i\) need not follow a path of the
+packing. It may run anywhere inside \(S^*_j\) before it crosses the band
+cut, and only its crossing edge is prescribed. A \emph{right comparison}
+\(\beta\) from \(J'_i\) to \(J^*_j\) is defined in the same way for
+\(T_i\), \(T^*_j\) and the sites \(x_{i+1}\) and \(x^*_{j+1}\), and in it
+the route of an edge of \(K_i\) starts with an edge of \(K^*_j\) of the
+same colour or kind.
+
+\begin{lemma}\label{lem:pieces}
+Let \(J'_i\) and \(J^*_j\) be bands of \(J\) and of \(J^*\), and let every
+stub of a site be read as the site. For each cut-edge route, read its
+cut-stub endpoint as the far endpoint of that route's terminal cut edge. If the label of \(x_i\) lies below that of
+\(x^*_j\), then an ordered comparison from the left piece of \(J'_i\) to
+that of \(J^*_j\) gives a left comparison from \(J'_i\) to \(J^*_j\). If
+the label of \(x_{i+1}\) lies below that of \(x^*_{j+1}\), then an ordered
+comparison between the right pieces gives a right comparison. If both
+conditions hold, then an ordered comparison between the band pieces gives an ordered
+comparison from \(J'_i\) to \(J^*_j\). It sends \(x_i\) to \(x^*_j\),
+\(x_{i+1}\) to \(x^*_{j+1}\), every wire to the wire of the same boundary
+and colour, and every vertex of \(B_i\) to a vertex of \(B^*_j\).
+\end{lemma}
+
+\begin{proof}
+We apply Lemma~\ref{lem:stubs} to the sites \(x_i\) and \(x^*_j\). It
+turns a comparison of the left pieces into an ordered comparison \(\psi\)
+between these pieces with their sites restored, and \(\psi\) sends
+\(x_i\) to \(x^*_j\). Labels of different sorts are not comparable, so \(\psi\) sends the
+vertices of \(B_i\cap S_i\) to vertices of \(B^*_j\cap S^*_j\), and wires
+and cut stubs to wires and cut stubs with the same labels. Since the wires of \(\bd^*_j\)
+have different colours, every wire goes to the wire of its colour. We let
+\(\alpha\) be the restriction of \(\psi\) to \(S_i\), for which~(H1) thus
+holds.
+
+A cut stub has degree one, so a route meets it only as an end.
+Hence the route of an edge inside \(S_i\) runs inside \(S^*_j\), and the
+route of an edge \(e\in K_i\) runs inside \(S^*_j\) until it ends at the
+image of the cut stub of \(e\), by an edge of \(K^*_j\) that carries the
+label of \(e\). This is~(H2), and~(H3) holds because \(\psi\) is an
+ordered comparison. The other two statements follow in the same way, the
+third with both sites of each band restored.
+\end{proof}
+
+\subsection{Joining across skipped bands}\label{sec:join}
+We can now prove Theorem~\ref{thm:line}. The gap condition compares the
+sequences of boundaries of two graphs, and each band of the earlier
+graph then faces an interval of bands of the later one. We compare the
+band with this interval, by its band piece or by its left and right
+pieces, and we check at the
+end that the comparisons of successive bands agree at their
+common boundary.
+
+The next lemma treats an interval of more than one band, where the
+routes of the edges of \(K_i\) have to cross the bands that the vertex
+map skips (Figure~\ref{fig:join}).
+
+\begin{lemma}\label{lem:join}
+Let \(J'_i\) be a band of \(J\), and let \(\lambda<\rho\). Suppose that
+there are a left comparison \(\alpha\) from \(J'_i\) to \(J^*_\lambda\)
+and a right comparison \(\beta\) from \(J'_i\) to \(J^*_\rho\), and that
+\(c^*_j\ge c_i\) for every \(j\) with \(\lambda<j<\rho\). Then there is
+an ordered comparison from \(J'_i\) to the union of the bands
+\(J^*_\lambda,\ldots,J^*_\rho\) whose vertex map is \(\alpha\) on \(S_i\)
+and \(\beta\) on \(T_i\).
+\end{lemma}
+
+\begin{proof}
+We take \(\alpha\) on \(S_i\) and \(\beta\) on \(T_i\) as the vertex map.
+It is injective, because the sets \(S^*_\lambda\) and \(T^*_\rho\) are
+disjoint: two bands have at most a boundary in common, and
+\(S^*_\lambda\) contains no vertex of \(\bd^*_{\lambda+1}\). By~(H1) the
+map satisfies the conditions on labels and marks. An
+edge inside \(S_i\) keeps its route under \(\alpha\), and an edge inside
+\(T_i\) its route under \(\beta\). For \(e\in K_i\), the route under
+\(\alpha\) ends with an edge \(f\) of \(K^*_\lambda\), and the route
+under \(\beta\) starts with an edge \(g\) of \(K^*_\rho\). We join them by a trail \(\Gamma_e\) from the end of \(f\) in
+\(T^*_\lambda\) to that of \(g\) in \(S^*_\rho\).
+\begin{itemize}
+\item If \(e\) has a colour, then \(f\) and \(g\) have the same colour,
+and \(\Gamma_e\) is the part of the trail of that colour in
+\(J^{*\prime}\) strictly between \(f\) and \(g\).
+\item If \(e\) is ordinary, then \(f\) and \(g\) lie on ordinary paths
+of \(\mathcal P^*_\lambda\) and \(\mathcal P^*_\rho\). The trail
+\(\Gamma_e\) follows the first of these after \(f\) to
+\(x^*_{\lambda+1}\), then one ordinary path of each band strictly between
+\(J^*_\lambda\) and \(J^*_\rho\), and then the second from \(x^*_\rho\)
+to the end of \(g\) in \(S^*_\rho\). We choose the ordinary paths in the bands between
+differently for different edges \(e\), as we may, since such a band has
+\(c^*_j-b\ge c_i-b\) ordinary paths and \(K_i\) has \(c_i-b\) ordinary
+edges.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.22cm,y=1cm]
+\begin{scope}[yshift=2.9cm]
+\fill[black!10] (2.75,-0.85) rectangle (4.5,0.85);
+\fill[black!20] (4.5,-0.85) rectangle (6.25,0.85);
+\draw[dashed] (4.5,-1.0) -- (4.5,1.0);
+\draw[line width=1.3pt] (3.9,0.45) -- (5.1,0.45);
+\draw (3.9,-0.4) -- (5.1,-0.4);
+\fill (3,0) circle (2pt);
+\fill (6,0) circle (2pt);
+\draw[fill=white] (3,0.5) circle (1.6pt);
+\draw[fill=white] (6,0.5) circle (1.6pt);
+\node at (3.62,0.02) {\small $S_i$};
+\node at (5.38,0.02) {\small $T_i$};
+\node[above] at (4.5,1.0) {\small $K_i$};
+\node[left] at (2.7,0) {\small $J'_i$};
+\end{scope}
+\fill[black!10] (-0.25,-0.85) rectangle (1.5,0.85);
+\fill[black!20] (7.5,-0.85) rectangle (9.25,0.85);
+\foreach \x in {1.5,4.5,7.5}{\draw[dashed] (\x,-1.0) -- (\x,1.0);}
+\draw[line width=1.3pt] (0.9,0.5) -- (1.5,0.5) -- (3,0.5) -- (4.5,0.5)
+  -- (6,0) -- (7.5,0.45) -- (8.1,0.45);
+\draw (0.9,-0.4) -- (1.5,-0.4) -- (3,0) -- (4.5,-0.4) -- (6,0)
+  -- (7.5,-0.4) -- (8.1,-0.4);
+\foreach \x in {0,3,6,9}{\fill (\x,0) circle (2pt);}
+\foreach \x in {0,3,6,9}{\draw[fill=white] (\x,0.5) circle (1.6pt);}
+\node[below=3pt] at (0,0) {\small $x^*_\lambda$};
+\node[below=4pt] at (3,-0.05) {\small $x^*_{\lambda+1}$};
+\node[below=4pt] at (6,-0.05) {\small $x^*_{\lambda+2}$};
+\node[below=3pt] at (9,0) {\small $x^*_{\lambda+3}$};
+\node[below] at (1.5,-1.0) {\small $K^*_\lambda$};
+\node[below] at (7.5,-1.0) {\small $K^*_{\lambda+2}$};
+\node[above] at (1.2,0.5) {\small $f$};
+\node at (0.52,0.02) {\small $S^*_\lambda$};
+\node at (8.5,0.02) {\small $T^*_{\lambda+2}$};
+\node[above] at (7.8,0.5) {\small $g$};
+\draw[-{Stealth[length=5pt]},black!60] (3.55,2.0) -- (0.85,0.95);
+\draw[-{Stealth[length=5pt]},black!60] (5.45,2.0) -- (8.15,0.95);
+\node at (1.75,1.62) {\small $\alpha$};
+\node at (7.25,1.62) {\small $\beta$};
+\end{tikzpicture}
+\caption{A band \(J'_i\) of \(J\) (top) and a host interval of three
+bands of \(J^*\) (bottom), so that \(\rho=\lambda+2\). Dashed lines are
+band cuts, filled circles are sites and open circles are wires. The
+comparisons \(\alpha\) and \(\beta\) send the two sides of \(J'_i\) into
+the shaded sides of the first and the last host band. Only two routes
+are drawn. A coloured cut edge (thick) continues along the trail of its
+colour, here through a wire and then through a site. An ordinary cut
+edge (thin) continues along ordinary paths, which meet at the skipped
+sites.}
+\label{fig:join}
+\end{figure}
+
+The trails \(\Gamma_e\) exist, because in the coloured case \(f\) and
+\(g\) are the edges of their colour in \(K^*_\lambda\) and \(K^*_\rho\),
+and both lie on the trail of that colour, and in the ordinary case the
+ordinary paths lead from site to site, so that successive ones meet.
+
+The trails so obtained are pairwise edge-disjoint. The routes of the
+edges inside \(S_i\) and inside \(T_i\), and the parts of the other
+trails that come from \(\alpha\) and \(\beta\), lie inside
+\(S^*_\lambda\) and inside \(T^*_\rho\), except for the edges \(f\) and
+\(g\), and they are edge-disjoint by~(H3). In particular different edges
+\(e\) have different edges \(f\) and different edges \(g\). Every
+\(\Gamma_e\) is made of parts of packing paths, and different edges \(e\)
+therefore use different packing paths in each band, since their colours
+differ or their ordinary paths do. The part of
+a packing path of \(J^*_\lambda\) after its edge in \(K^*_\lambda\) lies
+in \(T^*_\lambda\), and the part of a packing path of \(J^*_\rho\) before
+its edge in \(K^*_\rho\) lies in \(S^*_\rho\). Hence \(\Gamma_e\) has no
+edge inside \(S^*_\lambda\) or \(T^*_\rho\) and no edge of the two band
+cuts.
+
+For the same reason every vertex of \(\Gamma_e\) lies in \(T^*_\lambda\),
+in \(S^*_\rho\) or in a band strictly between \(J^*_\lambda\) and
+\(J^*_\rho\). None of these vertices lies in \(S^*_\lambda\) or in
+\(T^*_\rho\), because \(\bd^*_{\lambda+1}\subseteq T^*_\lambda\) and
+\(\bd^*_\rho\subseteq S^*_\rho\). The images of the vertices of \(J'_i\)
+lie in \(S^*_\lambda\) and in \(T^*_\rho\), so \(\Gamma_e\) contains none
+of them. The trail of \(e\) thus meets the images only at its two ends, and it
+contains a path with the same first and last edge. This path starts with
+the first edge of the route of \(e\) under \(\alpha\) and ends with the
+last edge of its route under \(\beta\), as an ordered comparison requires
+at marked vertices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:line}]
+We start from an infinite sequence of decorated graphs with labels in
+\(Q\), each with a line of sites and with the shores, the band cuts, the
+packings and the colours chosen as above. To each of them we assign a
+weighted path with the nodes \(\bd_1,\ldots,\bd_n\), in which the link
+between \(\bd_i\) and \(\bd_{i+1}\) has weight \(c_i-b\). The label of
+\(\bd_i\) has four entries: the label of \(x_i\), the right piece of
+\(J'_{i-1}\) and the left piece of \(J'_i\), which meet at \(\bd_i\), and
+the band piece of \(J'_i\).
+A fixed symbol, which is comparable only with itself, stands for an
+entry that does not exist at the first or the last node. By Section~\ref{sec:pieces} these labels
+come from a product of four well-quasi-orders.
+
+By Lemma~\ref{lem:gap} there are two of the graphs, an earlier one \(J\)
+and a later one \(J^*\), and an embedding of the weighted path of \(J\)
+in that of \(J^*\). It sends \(\bd_i\) to a node \(\bd^*_{j_i}\), with
+\(j_1<\cdots<j_n\), and by the fixed symbol it sends the first node to the
+first and the last to the last. For a band \(J'_i\) we write
+\(\lambda=j_i\) and \(\rho=j_{i+1}-1\) and call
+\(J^*_\lambda,\ldots,J^*_\rho\) its \emph{host interval}. The host
+intervals of the bands of \(J\) follow one another and contain every band
+of \(J^*\) once.
+
+The embedding has three consequences for \(J'_i\). The labels of \(x_i\)
+and \(x_{i+1}\) lie below those of \(x^*_\lambda\) and \(x^*_{\rho+1}\).
+Every band \(J^*_j\) of the host interval satisfies
+\(c^*_j-b\ge c_i-b\) and hence \(c^*_j\ge c_i\). Finally, there are
+ordered comparisons from the left piece of \(J'_i\) to that of
+\(J^*_\lambda\), from its right piece to that of \(J^*_\rho\) and from
+its band piece to that of \(J^*_\lambda\).
+
+From these we obtain an ordered comparison from \(J'_i\) to the union of
+the bands of its host interval. If \(\lambda=\rho\),
+Lemma~\ref{lem:pieces} gives it from the band pieces. A left and a right
+comparison would not serve here: for an ordinary edge of \(K_i\), the
+first prescribes an ordinary edge of \(K^*_\lambda\) with which its route
+ends and the second one with which it starts, and these need not be the
+same edge. If \(\lambda<\rho\), Lemma~\ref{lem:pieces} gives a left
+comparison from \(J'_i\) to \(J^*_\lambda\) and a right comparison to
+\(J^*_\rho\), which Lemma~\ref{lem:join} joins.
+
+In both cases the comparison sends \(x_i\) to \(x^*_\lambda\) and
+\(x_{i+1}\) to \(x^*_{\rho+1}\), the wires of \(\bd_i\) and of
+\(\bd_{i+1}\) to the wires of the same colours in \(\bd^*_\lambda\) and in
+\(\bd^*_{\rho+1}\), and the vertices of \(B_i\) to vertices of bags. This
+is part of Lemma~\ref{lem:pieces} in the first case and of~(H1), for
+\(\alpha\) and for \(\beta\), in the second.
+
+Next we combine the comparisons of all bands of \(J\). Those for
+\(J'_{i-1}\) and for \(J'_i\) agree on \(\bd_i\), since both send its
+site to the site of \(\bd^*_{j_i}\) and each of its wires to the wire of
+the same colour there. Their host intervals share no edge and only the
+vertices of \(\bd^*_{j_i}\), to which each of the two comparisons sends
+the vertices of \(\bd_i\) and no others. The
+host intervals of two bands that are not consecutive are disjoint. We
+therefore obtain an injective map on \(V(J')\), and a vertex of the host
+interval of \(J'_i\) that is an image under it is the image of a vertex
+of \(J'_i\). Hence the route of an edge of \(J'_i\), which lies in that
+host interval, meets the images only at its ends, while routes of edges of
+different bands are edge-disjoint because they lie in different host
+intervals.
+
+A marked vertex of \(J\) lies in a bag, and the segments at this vertex
+all lie in one band, so the comparison for that band respects its order.
+We have thus obtained an ordered comparison from \(J'\) to
+\(J^{*\prime}\), which sends wires to wires and vertices of \(J\) to
+vertices of \(J^*\).
+
+It remains to pass from \(J'\) to \(J\). For an edge \(e\) of \(J\) we
+concatenate the routes of the segments of \(e\). The result is a trail
+in \(J^{*\prime}\) between the images of the ends of \(e\) that meets no
+other image of a vertex of \(J\). A wire of \(J^{*\prime}\) has degree
+two and is not an end of the trail, so the trail traverses every
+subdivided edge that it enters from end to end. Replacing these by the
+edges of \(J^*\) gives pairwise edge-disjoint trails in \(J^*\), which
+contain routes of an ordered comparison from \(J\) to \(J^*\).
+\end{proof}
+
+\section{Excluded graphs and the countable case}\label{sec:consequences}
+
+\subsection{Finitely many excluded graphs}
+
+\begin{proof}[Proof of Corollary~\ref{cor:obstructions}]
+If each of two finite graphs has a strong immersion in the other, then
+they have equally many vertices and edges, so every route is a single
+edge and the two graphs are isomorphic. Strong immersion is therefore a
+partial order on isomorphism types, and only finitely many types lie
+below a given one. Let \(\mathcal H\) consist of the types outside
+\(\mathcal K\) that are minimal among the types outside \(\mathcal K\).
+Every graph outside \(\mathcal K\) has a member of \(\mathcal H\)
+immersed in it, and no graph in \(\mathcal K\) does, since \(\mathcal K\)
+is closed. No member of \(\mathcal H\) has a strong immersion in another,
+and so \(\mathcal H\) is finite by Theorem~\ref{thm:main}.
+
+It remains to test in polynomial time whether a fixed graph \(H\) has a
+strong immersion in a given graph \(G\). We try every injection
+\(\phi\colon V(H)\to V(G)\). For a given \(\phi\) we subdivide every edge
+of \(G\) once, loops included, and in the resulting graph we replace
+every image \(\phi(v)\) by vertices of degree one, one at the end of each
+edge at \(\phi(v)\), which we call the \emph{leaves} of \(\phi(v)\). We
+call the result \(G_\phi\). Every leaf is adjacent to a
+subdivision vertex, and a loop at an image, or an edge between two
+images, is now a path of two edges between two leaves.
+
+We also try every way to choose, for each edge of \(H\) with ends \(u\)
+and \(v\), a leaf of \(\phi(u)\) and a leaf of \(\phi(v)\), such that no
+leaf is chosen twice. For a loop at \(v\) these are two different leaves
+of \(\phi(v)\). Since \(H\) is fixed, the number of choices is polynomial
+in the size of \(G\). We claim that \(H\) has a strong immersion in \(G\)
+with vertex map \(\phi\) if and only if, for one of these choices,
+\(G_\phi\) has edge-disjoint paths that join the two leaves
+chosen for each edge of \(H\).
+
+Suppose first that \(G_\phi\) has such paths. A leaf has degree one, so
+the interior vertices of the paths are not leaves. When we identify the
+leaves of each image again, and put back every image that has no
+leaves, the paths become pairwise edge-disjoint paths
+and circuits of the subdivided graph that meet the images only at their
+ends. A subdivision vertex has degree two and is not an end, so each
+traverses every subdivided edge that it enters from end to end.
+Replacing these by the edges of \(G\) gives the routes of a strong
+immersion, in which a circuit of two segments becomes a loop.
+
+Conversely, the routes of a strong immersion with vertex map \(\phi\)
+become paths and circuits of the subdivided graph. The first and the
+last edge of each of them lie at the images of the ends of its edge, and
+they are different edges, also for the circuit of a loop, which now has
+at least two edges. These edges determine leaves as above, no leaf
+twice, because the routes are edge-disjoint. Since the routes meet the
+images only at their ends, they are paths of \(G_\phi\) between the
+leaves that they determine.
+
+Finally we test for the edge-disjoint paths in the line graph of
+\(G_\phi\), which has one vertex for each edge, two of them adjacent when
+the edges share an end. Each leaf lies on one edge, and different leaves
+lie on different edges. The edges of pairwise edge-disjoint paths between
+the pairs of leaves form pairwise vertex-disjoint paths of the line
+graph between the pairs of their edges. Conversely, the vertices of a
+path of the line graph between the edges at two leaves form a connected
+set of edges of \(G_\phi\), which contains a path between the two leaves,
+and vertex-disjoint paths of the line graph use disjoint sets of edges.
+For a fixed number of pairs, the algorithm of Robertson and Seymour
+decides in polynomial time whether the vertex-disjoint paths
+exist~\cite[Section~1]{rs13}. Its proof of correctness uses
+theorem~(10.2) of~\cite{rs13}, whose proof they gave later~\cite[Section~8]{rs22}.
+\end{proof}
+
+\subsection{The countable case}\label{sec:countable}
+Nash-Williams made his conjecture for infinite graphs too, and Andreae
+refuted it with an infinite antichain of uncountable graphs, leaving the
+countable case open~\cite[Theorem~3 and p.~132]{andreae03}. Our proof
+does not reach it, because its minimal bad sequence minimizes the number
+of vertices, and a part cut from a countable graph can be as large as
+the graph itself.
+
+For trees Nash-Williams proved the conjecture in the paper in
+which he made it. A strong immersion of one tree in another is a
+subdivision of the first contained in the second, and
+he showed the stronger property that finite and infinite trees are
+better-quasi-ordered by subdivision~\mbox{\cite[Theorem~2]{nash65}}. In
+a graph of maximum degree three the routes of a strong immersion again
+form a subdivision, since two edge-disjoint paths cannot have a common interior
+vertex. This case is V\'azsonyi's conjecture, as Nash-Williams
+observed~\cite[p.~698]{nash65}, and for countable graphs we do not know
+the answer even here.
+\emph{Are countable graphs well-quasi-ordered by strong immersion?}
+
+\appendix
+\section{Lean verification and finite tests}\label{app:checks}
+The companion files contain a Lean formalization of the proofs of
+Theorems~\ref{thm:main} and~\ref{thm:ordered} and finite tests of their
+constructions. The companion README lists a Lean declaration for every
+numbered statement of Sections~\ref{sec:architecture} to~\ref{sec:line},
+says whether it proves the statement as printed or in a stronger form,
+and gives the commands for the build and the tests.
+
+\subsection*{Lean verification}
+Lean proves both main theorems in \texttt{PrintedTopLevel.lean}.
+In the namespace \texttt{ImmersionAssembly}, the declaration
+\texttt{FiniteMultigraph.wqo} proves Theorem~\ref{thm:main} and
+\texttt{FiniteGraph.ordered\us fixed\us clique} proves
+Theorem~\ref{thm:ordered}.
+
+Applied to Theorem~\ref{thm:main}, the
+declaration \texttt{FiniteMultigraph.finite\us obstructions} proves that
+the finitely many excluded graphs of Corollary~\ref{cor:obstructions}
+exist. The polynomial-time test of Section~\ref{sec:consequences} is
+proved in the text only and is not formalized.
+
+The formal proof follows the route of the paper. Every numbered
+statement of Sections~\ref{sec:architecture} to~\ref{sec:line} has a
+declaration that proves it as printed or in a stronger form, and the
+proofs of the main results use all of these declarations, as a script
+that follows their proof terms confirms. Propositions~\ref{prop:descent}
+and~\ref{prop:planted}, for instance, are proved with marks on the
+vertices of degree at most \(m\) for every \(m\ge k\), and
+Lemma~\ref{lem:gap} for weights in any linear well-quasi-order. Menger's
+theorem, which the text cites, is proved in Lean by integral flows. The
+formal proof of the earlier version, through tree-cut decompositions,
+is kept in a separate archive.
+
+Lean also proves the two imported theorems in the forms that we use. For
+Theorem~\ref{thm:dw} it proves the theorem of Dvo\v{r}\'ak and
+Wollan~\cite[Theorem~5]{dw} for an excluded clique. This proof uses Mader's splitting-off
+theorem~\cite[Theorem~10]{mader}, which Lean proves at a vertex of degree at
+least four that meets no cut edge, by the argument of Frank~\cite{frank}. For Lemma~\ref{lem:bounded} it
+proves the case of the theorem of Robertson and
+Seymour~\cite[Theorem~1.6]{rs23} with all hyperedges marked. This proof takes the checked proofs of rooted clique
+routing~\cite[(5.4)]{rs13} and of the patchwork
+theorem~\mbox{\cite[(11.2)]{rs20}} from the \texttt{GraphMinor}
+library~\cite{graphminorlean}.
+
+The Lean definitions differ in form from those of
+Section~\ref{sec:architecture}. A marked vertex carries the list of its
+incident edges in the prescribed order. For an ordered comparison,
+replacing each edge in this list by the edge that its route uses at the
+image vertex must give the complete list there, and the image of an
+unmarked vertex must be unmarked. In a
+loopless graph a route is given by its set of edges together with its
+first and last edge. When both ends of the route are branch vertices, as
+they are in an immersion, \texttt{Route.exists\us path} extracts from it
+a path with this first and last edge. For
+graphs with loops, Lean uses edge-disjoint trails and proves that they
+have the required path or circuit representatives.
+
+The development uses Lean~4.35.0, and its manifest pins the revisions of
+Mathlib and \texttt{GraphMinor}. An axiom audit covered all 7,210
+declarations of its 167 modules. Every one of them, the two main theorems
+included, depends only on the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. Lean's kernel checker
+replayed all 167 modules, and the independent checker Nanoda checked the two main theorems and
+the existence statement of Corollary~\ref{cor:obstructions} with these
+axioms.
+
+\subsection*{Finite tests}
+Eight Python scripts test the constructions of Sections~\ref{sec:tree}
+to~\ref{sec:consequences} on finite samples, with fixed seeds and saved
+outputs. The scripts for the bands check Lemmas~\ref{lem:shores}
+to~\ref{lem:colours} directly. The others build their comparisons by the
+recipe of the proof that they test, and one checker, written from the definitions of
+Section~\ref{sec:architecture}, decides whether the walks so built
+are pairwise edge-disjoint trails that meet the images only at their
+ends, and whether the routes that they contain form an ordered
+comparison.
+
+The scripts cover the gluing of Lemma~\ref{lem:glue} on 160 pairs of
+graphs with cuts of one to four edges, and the limbs and the families of
+largest union of Lemmas~\ref{lem:limb} and~\ref{lem:torso} on 300 planted
+graphs. They cover the shores, bands, packings and colours of
+Lemmas~\ref{lem:shores} to~\ref{lem:colours} on 120 lines of sites with
+375 bands, the join of Section~\ref{sec:join} for host intervals of one,
+two and more bands on 24 pairs of lines, and the padding of
+Section~\ref{sec:reduction} with Lemma~\ref{lem:stubs} on 64 pairs. The
+last script compares the test of Section~\ref{sec:consequences} with a
+direct search for strong immersions. It does so for all 384,552 pairs of
+a graph with at most three vertices and three edges and a graph with at
+most four vertices and five edges, loops and parallel edges included,
+and for 300 larger random pairs.
+
+All checks pass, and every script has a control that violates a
+hypothesis and is rejected. In 53 of 141 families of limb sets that are
+maximal but not of largest union, for example, the conclusion of
+Lemma~\ref{lem:torso} fails, and in 111 of the 371 bands of lines laid out
+with separators that are not all of least cost, no packing uses every wire. Errors put into the constructions on purpose each make a test fail.
+
+The tests have three limits. The gluing, the join and the padding start
+from comparisons that are known by construction, no script covers
+Theorem~\ref{thm:dw}, Lemma~\ref{lem:weak} or Lemma~\ref{lem:gap}, and
+the paths of Section~\ref{sec:consequences} are found by exhaustive
+search.
+
+\begin{thebibliography}{99}
+
+\bibitem{andreae86}
+T.~Andreae, \emph{On well-quasi-ordering-finite graphs by immersion},
+Combinatorica \textbf{6} (1986), 287--298.
+\href{https://doi.org/10.1007/BF02579254}{doi:10.1007/BF02579254}.
+
+\bibitem{andreae03}
+T.~Andreae, \emph{On immersions of uncountable graphs},
+J. Combin. Theory Ser.~B \textbf{87} (2003), 130--137.
+\href{https://doi.org/10.1016/S0095-8956(02)00030-8}{doi:10.1016/S0095-8956(02)00030-8}.
+
+\bibitem{ckk}
+D.~Cavallaro, K.~Kawarabayashi, and S.~Kreutzer,
+\emph{Well-quasi-ordering Eulerian digraphs: bounded carving width},
+53rd International Colloquium on Automata, Languages, and Programming
+(ICALP 2026), LIPIcs \textbf{374} (2026), 51:1--51:19.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2026.51}{doi:10.4230/LIPIcs.ICALP.2026.51}.
+Definition and claim numbers follow the full version,
+\href{https://arxiv.org/abs/2605.07468v1}{arXiv:2605.07468v1}.
+
+\bibitem{cs}
+M.~Chudnovsky and P.~Seymour, \emph{A well-quasi-order for tournaments},
+J. Combin. Theory Ser.~B \textbf{101} (2011), 47--53.
+\href{https://doi.org/10.1016/j.jctb.2010.10.003}{doi:10.1016/j.jctb.2010.10.003}.
+Numbering follows the \href{https://web.math.princeton.edu/~mchudnov/tournamentwqo.pdf}{September 2010 manuscript}.
+
+\bibitem{dk}
+Z.~Dvo\v{r}\'ak and T.~Klimo\v{s}ov\'a,
+\emph{Strong immersions and maximum degree},
+SIAM J. Discrete Math. \textbf{28} (2014), 177--187.
+\href{https://doi.org/10.1137/130915467}{doi:10.1137/130915467}.
+Theorem numbers follow
+\href{https://arxiv.org/abs/1304.0728}{arXiv:1304.0728}.
+
+\bibitem{dw}
+Z.~Dvo\v{r}\'ak and P.~Wollan,
+\emph{A structure theorem for strong immersions},
+J. Graph Theory \textbf{83} (2016), 152--163.
+\href{https://doi.org/10.1002/jgt.21990}{doi:10.1002/jgt.21990}.
+Lemma and theorem numbers follow
+\href{https://arxiv.org/abs/1411.0522}{arXiv:1411.0522}.
+
+\bibitem{frank}
+A.~Frank, \emph{On a theorem of Mader}, Discrete Math. \textbf{101}
+(1992), 49--57.
+\href{https://doi.org/10.1016/0012-365X(92)90589-8}{doi:10.1016/0012-365X(92)90589-8}.
+
+\bibitem{ggw}
+J.~F.~Geelen, A.~M.~H.~Gerards, and G.~Whittle,
+\emph{Branch-width and well-quasi-ordering in matroids and graphs},
+J. Combin. Theory Ser.~B \textbf{84} (2002), 270--290.
+\href{https://doi.org/10.1006/jctb.2001.2082}{doi:10.1006/jctb.2001.2082}.
+
+\bibitem{gprtw}
+A.~C.~Giannopoulou, M.~Pilipczuk, J.-F.~Raymond, D.~M.~Thilikos, and
+M.~Wrochna, \emph{Cutwidth: obstructions and algorithmic aspects},
+Algorithmica \textbf{81} (2019), 557--588.
+\href{https://doi.org/10.1007/s00453-018-0424-7}{doi:10.1007/s00453-018-0424-7}.
+
+\bibitem{gkmw}
+M.~Grohe, K.~Kawarabayashi, D.~Marx, and P.~Wollan,
+\emph{Finding topological subgraphs is fixed-parameter tractable},
+Proceedings of the 43rd ACM Symposium on Theory of Computing (STOC 2011),
+479--488.
+\href{https://doi.org/10.1145/1993636.1993700}{doi:10.1145/1993636.1993700}.
+
+\bibitem{graphminorlean}
+M.~Hajiaghayi and M.~JafariRaviz, \emph{Graph Minors in Lean},
+software, 2026.
+\href{https://github.com/mahdi-jfri/GraphMinor/tree/438ee57351039d9a115ab6df0b7f29e9a6923e92}{Revision \texttt{438ee57}}.
+
+\bibitem{higman}
+G.~Higman, \emph{Ordering by divisibility in abstract algebras},
+Proc. London Math. Soc. (3) \textbf{2} (1952), 326--336.
+\href{https://doi.org/10.1112/plms/s3-2.1.326}{doi:10.1112/plms/s3-2.1.326}.
+
+\bibitem{kriz}
+I.~K\v{r}\'i\v{z}, \emph{Well-quasiordering finite trees with
+gap-condition. Proof of Harvey Friedman's conjecture},
+Ann. of Math. (2) \textbf{130} (1989), 215--226.
+\href{https://doi.org/10.2307/1971481}{doi:10.2307/1971481}.
+
+\bibitem{kruskal}
+J.~B.~Kruskal, \emph{Well-quasi-ordering, the tree theorem, and
+Vazsonyi's conjecture},
+Trans. Amer. Math. Soc. \textbf{95} (1960), 210--225.
+\href{https://doi.org/10.1090/S0002-9947-1960-0111704-1}{doi:10.1090/S0002-9947-1960-0111704-1}.
+
+\bibitem{lm}
+C.-H.~Liu and I.~Muzi, \emph{Well-quasi-ordering digraphs with no long
+alternating paths by the strong immersion relation},
+J. Combin. Theory Ser.~B \textbf{158} (2023), 210--251.
+\href{https://doi.org/10.1016/j.jctb.2022.08.007}{doi:10.1016/j.jctb.2022.08.007}.
+Theorem and lemma numbers follow the \href{https://par.nsf.gov/servlets/purl/10404567}{accepted manuscript}.
+
+\bibitem{lt}
+C.-H.~Liu and R.~Thomas, \emph{Robertson's conjecture I.
+Well-quasi-ordering bounded tree-width graphs by the topological minor
+relation}, preprint, 2020.
+\href{https://arxiv.org/abs/2006.00192}{arXiv:2006.00192}.
+
+\bibitem{lunel}
+C.~Lunel and C.~Maria,
+\emph{Well-quasi-orders on embedded planar graphs}, preprint, 2025.
+\href{https://arxiv.org/abs/2512.04074}{arXiv:2512.04074}.
+Section numbers follow
+\href{https://arxiv.org/abs/2512.04074v2}{arXiv:2512.04074v2}.
+
+\bibitem{mader}
+W.~Mader, \emph{A reduction method for edge-connectivity in graphs},
+Ann. Discrete Math. \textbf{3} (1978), 145--164.
+\href{https://doi.org/10.1016/S0167-5060(08)70504-1}{doi:10.1016/S0167-5060(08)70504-1}.
+
+\bibitem{mw}
+D.~Marx and P.~Wollan,
+\emph{Immersions in highly edge connected graphs},
+SIAM J. Discrete Math. \textbf{28} (2014), 503--520.
+\href{https://doi.org/10.1137/130924056}{doi:10.1137/130924056}.
+
+\bibitem{nash63}
+C.~St.~J.~A.~Nash-Williams, \emph{On well-quasi-ordering finite trees},
+Proc. Cambridge Philos. Soc. \textbf{59} (1963), 833--835.
+\href{https://doi.org/10.1017/S0305004100003844}{doi:10.1017/S0305004100003844}.
+
+\bibitem{nash65}
+C.~St.~J.~A.~Nash-Williams, \emph{On well-quasi-ordering infinite trees},
+Proc. Cambridge Philos. Soc. \textbf{61} (1965), 697--720.
+\href{https://doi.org/10.1017/S0305004100039062}{doi:10.1017/S0305004100039062}.
+
+\bibitem{rs4}
+N.~Robertson and P.~D.~Seymour, \emph{Graph minors. IV. Tree-width and
+well-quasi-ordering}, J. Combin. Theory Ser.~B \textbf{48} (1990),
+227--254.
+\href{https://doi.org/10.1016/0095-8956(90)90120-O}{doi:10.1016/0095-8956(90)90120-O}.
+
+\bibitem{rs13}
+N.~Robertson and P.~D.~Seymour, \emph{Graph minors. XIII. The disjoint
+paths problem}, J. Combin. Theory Ser.~B \textbf{63} (1995), 65--110.
+\href{https://doi.org/10.1006/jctb.1995.1006}{doi:10.1006/jctb.1995.1006}.
+
+\bibitem{rs20}
+N.~Robertson and P.~D.~Seymour, \emph{Graph minors. XX. Wagner's
+conjecture}, J. Combin. Theory Ser.~B \textbf{92} (2004), 325--357.
+\href{https://doi.org/10.1016/j.jctb.2004.08.001}{doi:10.1016/j.jctb.2004.08.001}.
+The locator follows the \href{https://web.math.princeton.edu/~pds/papers/GM20/GM20.pdf}{authors' manuscript}.
+
+\bibitem{rs22}
+N.~Robertson and P.~D.~Seymour, \emph{Graph minors. XXII. Irrelevant
+vertices in linkage problems}, J. Combin. Theory Ser.~B \textbf{102}
+(2012), 530--563.
+\href{https://doi.org/10.1016/j.jctb.2007.12.007}{doi:10.1016/j.jctb.2007.12.007}.
+The locator follows the \href{https://web.math.princeton.edu/~pds/papers/GM22/GM22.pdf}{\mbox{authors' October 2006 manuscript}}.
+
+\bibitem{rs23}
+N.~Robertson and P.~D.~Seymour, \emph{Graph minors. XXIII.
+Nash-Williams' immersion conjecture}, J. Combin. Theory Ser.~B
+\textbf{100} (2010), 181--205.
+\href{https://doi.org/10.1016/j.jctb.2009.07.003}{doi:10.1016/j.jctb.2009.07.003}.
+Theorem and section numbers follow the \href{https://web.math.princeton.edu/~pds/papers/GM23/GM23.pdf}{authors' manuscript}.
+
+\bibitem{wollan}
+P.~Wollan, \emph{The structure of graphs not admitting a fixed
+immersion}, J. Combin. Theory Ser.~B \textbf{110} (2015), 47--66.
+\href{https://doi.org/10.1016/j.jctb.2014.07.003}{doi:10.1016/j.jctb.2014.07.003}.
+Lemma numbers follow
+\href{https://arxiv.org/abs/1302.3867v3}{arXiv:1302.3867v3}.
+
+\end{thebibliography}
+\end{document}

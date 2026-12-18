@@ -1,0 +1,8 @@
+padding seed 5407: 64 padded, 64 restricted, and 64 unsplit comparisons
+weak indices in each graph: 120
+added vertices in each graph: 462
+routes at added vertices checked: 924
+ordinary routes checked before deletion: 4891
+two-name pairs: 35
+edges with two stubs in the source: 592
+unequal-padding deletions rejected: 1

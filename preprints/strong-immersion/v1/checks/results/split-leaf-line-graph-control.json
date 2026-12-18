@@ -1,0 +1,62 @@
+{
+  "split_edges": [
+    [
+      [
+        0,
+        0
+      ],
+      [
+        [
+          "leaf",
+          [
+            0,
+            0
+          ],
+          0
+        ],
+        [
+          "leaf",
+          [
+            0,
+            0
+          ],
+          1
+        ]
+      ]
+    ]
+  ],
+  "leaf_pairs": [
+    [
+      [
+        "leaf",
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        "leaf",
+        [
+          0,
+          0
+        ],
+        1
+      ]
+    ]
+  ],
+  "terminal_edge_pairs": [
+    [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  ],
+  "edge_answer": true,
+  "line_answer": false
+}

@@ -1,0 +1,29 @@
+bands seeds 6103, 6129: 216 generated
+unpadded: 60
+padded: 60
+weak indices padded: 60
+added vertices: 406
+internal shores: 255
+candidate shores enumerated: 5347
+partial shore assignments pruned: 9428
+segments: 10641
+wires: 162
+internal boundaries without wires: 141
+bands: 375
+exhaustive bands: 341
+sampled bands: 34
+capacity shores checked: 9115
+wire paths: 324
+packing paths: 6628
+auxiliary graphs: 750
+auxiliary graphs without wires: 522
+auxiliary cuts enumerated: 7364
+auxiliary cuts counted by wire prefixes: 3682
+minimum bands with full wire packings: 375
+overlapping wire controls rejected: 1
+nonminimum layouts: 119
+nonminimum layouts failing: 95
+nonminimum bands: 371
+nonminimum bands failing: 111
+nonminimum layouts within width: 47
+within-width layouts failing: 25

@@ -1,0 +1,30 @@
+exhaustive: 41 pattern types and 352 host types
+labelled inputs represented: 109 patterns, 3528 hosts
+pairs: 384552
+positive pairs: 180058
+representative pairs: 14432
+positive representative pairs: 6456
+injections checked: 53292
+line-graph leaf matchings: 1159279
+positive line-graph leaf matchings: 25756
+raw line-graph leaf matchings: 1159279
+raw edge and line-graph disagreements: 17806
+raw omission pair changes: 0
+raw omission injection changes: 0
+distinct-terminal control pair changes: 142750
+distinct-terminal control representative changes: 4246
+random seeds 7109, 7117: 300 larger pairs
+pairs: 300
+positive pairs: 213
+representative pairs: 300
+positive representative pairs: 213
+injections checked: 27970
+line-graph leaf matchings: 4921
+positive line-graph leaf matchings: 3397
+raw line-graph leaf matchings: 3648
+raw edge and line-graph disagreements: 2453
+raw omission pair changes: 0
+raw omission injection changes: 0
+distinct-terminal control pair changes: 105
+distinct-terminal control representative changes: 105
+extra sampled leaf matchings: 2400

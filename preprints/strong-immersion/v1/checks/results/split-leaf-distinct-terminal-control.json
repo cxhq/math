@@ -1,0 +1,23 @@
+{
+  "pattern_vertices": [
+    0
+  ],
+  "pattern_edges": [
+    [
+      0,
+      0
+    ]
+  ],
+  "host_vertices": [
+    0
+  ],
+  "host_edges": [
+    [
+      0,
+      0
+    ]
+  ],
+  "split_leaf": true,
+  "without_subdivision": true,
+  "without_subdivision_requiring_distinct_leaf_edges": false
+}
