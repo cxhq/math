@@ -1,8 +1,20 @@
 # Finite graphs are well-quasi-ordered by strong immersion
 
-[Paper](paper/paper.pdf) · [Source](paper/paper.tex) · [Lean proofs](lean/PrintedTopLevel.lean)
+[Paper](paper/paper.pdf) · [Source](paper/paper.tex) · [Lean proofs](lean/PrintedTopLevel.lean) · [Hexagon](https://hexagonmath.org/2612.04075v1)
 
 The paper proves well-quasi-ordering by strong immersion for finite undirected graphs, including loops and parallel edges.
+
+## Citation
+
+```bibtex
+@misc{strongimmersion2026,
+  author = {Nielsen, Michael},
+  title = {Finite graphs are well-quasi-ordered by strong immersion},
+  year = {2026},
+  howpublished = {Preprint, version 1},
+  url = {https://github.com/cxhq/math/tree/strong-immersion-v1/preprints/strong-immersion/v1}
+}
+```
 
 ## Build and check
 
